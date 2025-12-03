@@ -1,0 +1,129 @@
+{% extends "layout.html" %}
+{% import 'masters/_form_macros.html' as ui %}
+
+{% block extra_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/masters_forms.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="masters-page">
+  
+
+  <div class="master-form-layout {% if rates %}with-records{% endif %}">
+    <section class="form-card">
+      <header class="section-header">
+        <div>
+          <p class="section-eyebrow">Rate Configuration</p>
+        </div>
+      </header>
+      <form method="post" action="{{ form_action }}" novalidate>
+        {{ form.hidden_tag() }}
+        {% if is_edit %}
+        <div class="form-banner">
+          <span class="material-icons-outlined">percent</span>
+          <span>{{ editing_name }} बदलत आहोत.</span>
+        </div>
+        {% endif %}
+        <div class="form-grid columns-2">
+          {{ ui.form_field(form.rate_name, label_text='कपाताचा प्रकार', placeholder='उदा. २००₹ स्थिर', required=True) }}
+          {{ ui.form_field(form.rate_type, label_text='कपात गणना प्रकार', required=True) }}
+          {{ ui.form_field(form.rate_value, label_text='कपात मूल्य', placeholder='रक्कम किंवा टक्केवारी', required=True, input_type='number') }}
+        </div>
+        <div class="form-action-bar">
+          <div class="action-buttons">
+            {{ ui.save_button('अपडेट करा' if is_edit else 'जतन करा') }}
+            <a href="{{ url_for('masters.index') }}" class="action-btn ghost">
+              <span class="material-icons-outlined">arrow_back</span>
+              <span>Masters</span>
+            </a>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="records-card">
+      <div class="records-header">
+        <div>
+          <p class="records-eyebrow">कपात दर यादी</p>
+          <h4>{{ rates|length }} नोंदी</h4>
+        </div>
+        <span class="badge-chip">Finance</span>
+      </div>
+      <div class="records-table-wrapper">
+        <form id="bulkDeleteForm" method="post" action="{{ url_for('masters.bulk_delete_deduction_rates') }}">
+          {% if csrf_token is defined %}
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {% endif %}
+          <div class="bulk-actions">
+            <button type="submit" class="bulk-btn" id="bulkDeleteBtn" disabled>
+              <span class="material-icons-outlined">delete</span>
+              <span>निवडलेले हटवा</span>
+            </button>
+            <span class="selection-count" id="bulkSelectionCount">कृपया नोंदी निवडा.</span>
+            <input type="hidden" name="rate_ids" id="bulkRateIds">
+          </div>
+        </form>
+        <table class="records-table">
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="selectAllRates" aria-label="सर्व निवडा"></th>
+              <th>ID</th>
+              <th>प्रकार</th>
+              <th>गणना प्रकार</th>
+              <th>मूल्य</th>
+              <th>कृती</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rate in rates %}
+            <tr class="{% if active_id and rate.id == active_id %}active-row{% endif %}">
+              <td><input type="checkbox" class="rate-checkbox" value="{{ rate.id }}"
+                  aria-label="{{ rate.rate_name }}" /></td>
+              <td>{{ rate.id }}</td>
+              <td>{{ rate.rate_name }}</td>
+              <td>{{ rate_type_labels[rate.rate_type] }}</td>
+              <td>{{ rate.rate_value }}</td>
+              <td>
+                <div class="record-actions">
+                  <a href="{{ url_for('masters.edit_deduction_rate', id=rate.id) }}" class="edit-link">संपादित करा</a>
+                  <button type="button" class="delete-link" data-rate-id="{{ rate.id }}"
+                    data-rate-name="{{ rate.rate_name }}">
+                    हटवा
+                  </button>
+                </div>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="6" class="empty-state">कपात दर उपलब्ध नाहीत.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="modal-overlay" id="deleteModal" aria-hidden="true">
+  <div class="modal-card">
+    <span class="material-icons-outlined" aria-hidden="true">warning</span>
+    <h3>कपात दर हटविण्याची पुष्टी</h3>
+    <p id="modalMessage">निवडलेली नोंद हटविण्याची खात्री करा.</p>
+    <div class="modal-actions">
+      <button type="button" class="cancel" data-dismiss="modal">रद्द करा</button>
+      <button type="button" class="confirm" id="modalConfirmBtn">हटवा</button>
+    </div>
+  </div>
+</div>
+
+<form id="singleDeleteForm" method="post" style="display:none;">
+  {% if csrf_token is defined %}
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% endif %}
+</form>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/masters_deduction.js') }}" defer></script>
+{% endblock %}

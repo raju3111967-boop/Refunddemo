@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2 class="fw-bold text-primary text-shadow">{{ title }}</h2>
+            <a href="{{ url_for('refunds.add_refund') }}"
+                class="glass-btn btn-primary text-dark text-decoration-none px-4">+ नवीन प्रकरण</a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="glass-card">
+            <div class="table-responsive">
+                <table class="table table-hover table-borderless" style="background: transparent;">
+                    <thead class="border-bottom border-light">
+                        <tr>
+                            <th>केस क्र.</th>
+                            <th>पक्षकार</th>
+                            <th>अर्ज दिनांक</th>
+                            <th>मुद्रांक रक्कम</th>
+                            <th>एकूण परतावा</th>
+                            <th>कृती</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for case in cases %}
+                        <tr>
+                            <td><strong>{{ case.case_number }}</strong></td>
+                            <td>{{ case.party_name }}</td>
+                            <td>{{ case.online_application_date.strftime('%d/%m/%Y') if case.online_application_date else '-' }}</td>
+                            <td>₹ {{ "{:,.2f}".format(case.stamp_amount) if case.stamp_amount else '0.00' }}</td>
+                            <td class="fw-bold text-success">₹ {{ "{:,.2f}".format(case.total_refund_amount) if case.total_refund_amount else '0.00' }}</td>
+                            <td>
+                                <a href="{{ url_for('refunds.edit_refund', id=case.id) }}"
+                                    class="btn btn-sm btn-outline-primary glass-btn me-2">संपादित करा</a>
+                                <a href="{{ url_for('refunds.delete_refund', id=case.id) }}"
+                                    class="btn btn-sm btn-outline-danger glass-btn"
+                                    onclick="return confirm('खात्री आहे?')">हटवा</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">कोणतीही प्रकरणे उपलब्ध नाहीत</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

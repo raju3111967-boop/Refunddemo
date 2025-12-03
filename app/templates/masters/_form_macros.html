@@ -1,0 +1,54 @@
+{% macro header_card(config) %}
+  <nav class="page-breadcrumbs" aria-label="breadcrumb">
+    <ol>
+      {% for crumb in config.breadcrumbs %}
+        {% if not loop.last and crumb.href %}
+          <li><a href="{{ crumb.href }}">{{ crumb.label }}</a></li>
+        {% else %}
+          <li {% if loop.last %}aria-current="page"{% endif %}>{{ crumb.label }}</li>
+        {% endif %}
+      {% endfor %}
+    </ol>
+  </nav>
+
+  <section class="page-hero">
+    <div class="hero-icon">
+      <span class="material-icons-outlined">{{ config.icon or 'tune' }}</span>
+    </div>
+    <div class="hero-text">
+      <p class="hero-subtitle">{{ config.subtitle }}</p>
+      <h2>{{ config.title }}</h2>
+    </div>
+    <div class="hero-meta">
+      <span class="status-pill">{{ config.badge or 'Enterprise Config' }}</span>
+      <p>{{ config.meta or 'Marathi • Corporate UI' }}</p>
+    </div>
+  </section>
+{% endmacro %}
+
+{% macro form_field(field, label_text=None, placeholder='', required=False, input_type=None, rows=None, hint='', extra_classes='') %}
+  <div class="form-field {{ extra_classes }}" data-field="{{ field.name }}">
+    <label class="field-label">
+      {{ label_text or field.label.text }}
+      {% if required %}<span class="required-dot" aria-hidden="true">*</span>{% endif %}
+    </label>
+    {% if rows %}
+      {{ field(class="field-control", placeholder=placeholder, rows=rows, required='required' if required else None) }}
+    {% else %}
+      {{ field(class="field-control", placeholder=placeholder, type=input_type if input_type else None, required='required' if required else None) }}
+    {% endif %}
+    {% if hint %}
+      <p class="field-hint">{{ hint }}</p>
+    {% endif %}
+    {% for error in field.errors %}
+      <p class="field-error" role="alert">{{ error }}</p>
+    {% endfor %}
+  </div>
+{% endmacro %}
+
+{% macro save_button(label='जतन करा', icon='save', variant='primary') %}
+  <button type="submit" class="action-btn {{ variant }}">
+    <span class="material-icons-outlined">{{ icon }}</span>
+    <span>{{ label }}</span>
+  </button>
+{% endmacro %}

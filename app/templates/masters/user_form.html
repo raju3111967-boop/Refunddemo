@@ -1,0 +1,283 @@
+{% extends "layout.html" %}
+{% import 'masters/_form_macros.html' as ui %}
+
+{% block extra_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/masters_forms.css') }}">
+<style>
+    .user-role-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .user-role-badge.admin {
+        background: rgba(239, 68, 68, 0.15);
+        color: #B91C1C;
+    }
+
+    .user-role-badge.operator {
+        background: rgba(37, 99, 235, 0.15);
+        color: #1D4ED8;
+    }
+
+    .records-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .record-item {
+        background: #F9FAFB;
+        border: 1px solid var(--masters-border);
+        border-radius: 14px;
+        padding: 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.2s ease;
+    }
+
+    .record-item:hover {
+        background: #fff;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    .record-item.active {
+        background: rgba(37, 99, 235, 0.08);
+        border-color: var(--masters-primary);
+    }
+
+    .record-content {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .record-icon {
+        width: 48px;
+        height: 48px;
+        background: rgba(37, 99, 235, 0.1);
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        color: var(--masters-primary);
+    }
+
+    .record-info h5 {
+        margin: 0 0 4px;
+        font-size: 1rem;
+        color: var(--masters-dark);
+    }
+
+    .record-info p {
+        margin: 0;
+        font-size: 0.85rem;
+        color: var(--masters-muted);
+    }
+
+    .record-actions {
+        display: flex;
+        gap: 8px;
+    }
+
+    .icon-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .icon-btn.edit {
+        background: rgba(37, 99, 235, 0.1);
+        color: var(--masters-primary);
+    }
+
+    .icon-btn.edit:hover {
+        background: rgba(37, 99, 235, 0.2);
+    }
+
+    .icon-btn.delete {
+        background: rgba(239, 68, 68, 0.1);
+        color: #DC2626;
+    }
+
+    .icon-btn.delete:hover {
+        background: rgba(239, 68, 68, 0.2);
+    }
+
+    .icon-btn .material-icons-outlined {
+        font-size: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="masters-page">
+    <section class="page-hero">
+        <div class="hero-icon">
+            <span class="material-icons-outlined">manage_accounts</span>
+        </div>
+        <div class="hero-text">
+            <p class="hero-subtitle">User Management</p>
+            <h2>User / Login Master</h2>
+        </div>
+        <div class="hero-meta">
+            <span class="status-pill">Enterprise Config</span>
+            <p>Marathi • Security</p>
+        </div>
+    </section>
+
+    <div class="master-form-layout with-records">
+        <section class="form-card">
+            <header class="section-header">
+                <div>
+                    <p class="section-eyebrow">User Details</p>
+                    <h3>{% if is_edit %}वापरकर्ता संपादित करा{% else %}नवीन वापरकर्ता जोडा{% endif %}</h3>
+                </div>
+            </header>
+
+            {% if is_edit %}
+            <div class="form-banner">
+                <span class="material-icons-outlined">edit</span>
+                <span>संपादन मोड: {{ editing_name }}</span>
+            </div>
+            {% endif %}
+
+            <form method="post" action="{{ form_action }}" novalidate>
+                {{ form.hidden_tag() }}
+                <div class="form-grid">
+                    {{ ui.form_field(form.username, label_text='वापरकर्ता नाव (Username)',
+                    placeholder='username टाका', required=True,
+                    hint='युनिक username वापरा (उदा. rajesh.bhalrao)') }}
+
+                    {{ ui.form_field(form.password, label_text='पासवर्ड',
+                    placeholder='सुरक्षित पासवर्ड टाका',
+                    required=(not is_edit),
+                    hint='Edit करताना रिकामे ठेवल्यास पासवर्ड बदलला जाणार नाही.' if is_edit else 'किमान 6 अक्षरांचा
+                    पासवर्ड वापरा.') }}
+
+                    <div class="form-field">
+                        <label class="field-label">
+                            Role (भूमिका)
+                            <span class="required-dot">*</span>
+                        </label>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+                            <label
+                                style="display: flex; align-items: center; gap: 10px; padding: 12px; border: 2px solid var(--masters-border); border-radius: 12px; cursor: pointer; transition: all 0.2s ease;">
+                                <input type="radio" name="is_admin" value="0" {% if not is_edit or
+                                    form.is_admin.data=='0' %}checked{% endif %} style="width: 18px; height: 18px;">
+                                <div>
+                                    <div style="font-weight: 600; color: var(--masters-dark);">Operator</div>
+                                    <div style="font-size: 0.85rem; color: var(--masters-muted);">सामान्य वापरकर्ता
+                                    </div>
+                                </div>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; gap: 10px; padding: 12px; border: 2px solid var(--masters-border); border-radius: 12px; cursor: pointer; transition: all 0.2s ease;">
+                                <input type="radio" name="is_admin" value="1" {% if is_edit and form.is_admin.data=='1'
+                                    %}checked{% endif %} style="width: 18px; height: 18px;">
+                                <div>
+                                    <div style="font-weight: 600; color: var(--masters-dark);">Admin</div>
+                                    <div style="font-size: 0.85rem; color: var(--masters-muted);">प्रशासक</div>
+                                </div>
+                            </label>
+                        </div>
+                        {% if form.is_admin.errors %}
+                        {% for error in form.is_admin.errors %}
+                        <p class="field-error">{{ error }}</p>
+                        {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="form-action-bar">
+                    <div class="action-buttons">
+                        {{ ui.save_button('जतन करा', icon='save') }}
+                        <a href="{{ url_for('masters.users') }}" class="action-btn ghost">
+                            <span class="material-icons-outlined">close</span>
+                            <span>रद्द करा</span>
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <section class="records-card">
+            <div class="records-header">
+                <div>
+                    <p class="records-eyebrow">Existing Users</p>
+                    <h4>नोंदणीकृत वापरकर्ते ({{ users|length }})</h4>
+                </div>
+            </div>
+            <div class="records-list">
+                {% for user in users %}
+                <div class="record-item {% if active_id == user.id %}active{% endif %}">
+                    <div class="record-content">
+                        <div class="record-icon">
+                            <span class="material-icons-outlined">person</span>
+                        </div>
+                        <div class="record-info">
+                            <h5>{{ user.username }}</h5>
+                            <p>
+                                <span class="user-role-badge {% if user.is_admin %}admin{% else %}operator{% endif %}">
+                                    <span class="material-icons-outlined" style="font-size: 16px;">
+                                        {% if user.is_admin %}admin_panel_settings{% else %}person{% endif %}
+                                    </span>
+                                    {% if user.is_admin %}Admin{% else %}Operator{% endif %}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="record-actions">
+                        <a href="{{ url_for('masters.edit_user', id=user.id) }}" class="icon-btn edit"
+                            title="संपादित करा">
+                            <span class="material-icons-outlined">edit</span>
+                        </a>
+                        {% if current_user.id != user.id %}
+                        <a href="{{ url_for('masters.delete_user', id=user.id) }}" class="icon-btn delete" title="हटवा"
+                            onclick="return confirm('खात्री आहे? हा वापरकर्ता कायमचा हटवला जाईल.');">
+                            <span class="material-icons-outlined">delete</span>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <span class="material-icons-outlined"
+                        style="font-size: 48px; color: var(--masters-muted); margin-bottom: 1rem;">person_off</span>
+                    <p>अद्याप कोणतेही वापरकर्ते नोंदवलेले नाहीत</p>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+</div>
+
+<script>
+    // Add visual feedback for radio button selection
+    document.querySelectorAll('input[name="is_admin"]').forEach(radio => {
+        radio.addEventListener('change', function () {
+            document.querySelectorAll('input[name="is_admin"]').forEach(r => {
+                r.parentElement.style.borderColor = 'var(--masters-border)';
+                r.parentElement.style.background = 'transparent';
+            });
+            if (this.checked) {
+                this.parentElement.style.borderColor = 'var(--masters-primary)';
+                this.parentElement.style.background = 'rgba(37, 99, 235, 0.05)';
+            }
+        });
+
+        // Trigger on load
+        if (radio.checked) {
+            radio.dispatchEvent(new Event('change'));
+        }
+    });
+</script>
+{% endblock %}

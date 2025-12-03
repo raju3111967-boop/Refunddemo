@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="mr">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if title %}{{ title }} - Refund System{% else %}Refund System{% endif %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;600&display=swap"
+    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+  {% block extra_styles %}{% endblock %}
+</head>
+
+<body class="dashboard-body">
+  {% if current_user.is_authenticated %}
+  <div class="dashboard-shell">
+    <aside class="dashboard-sidebar" id="dashboardSidebar">
+      <div class="sidebar-brand">
+        <div>
+          <p class="brand-subtitle">स्टॅम्प रिफंड</p>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="{{ url_for('main.index') }}"
+          class="sidebar-link {% if request.endpoint == 'main.index' %}active{% endif %}">
+          <span class="material-icons-outlined">space_dashboard</span>
+          <span>डॅशबोर्ड</span>
+        </a>
+        <a href="{{ url_for('refunds.add_refund') }}"
+          class="sidebar-link {% if request.endpoint == 'refunds.add_refund' %}active{% endif %}">
+          <span class="material-icons-outlined">description</span>
+          <span>रिफंड फॉर्म</span>
+        </a>
+        <a href="{{ url_for('refunds.list_refunds') }}"
+          class="sidebar-link {% if request.endpoint in ['refunds.list_refunds', 'refunds.edit_refund'] %}active{% endif %}">
+          <span class="material-icons-outlined">view_list</span>
+          <span>रिफंड नोंदी</span>
+        </a>
+        <a href="{{ url_for('masters.index') }}"
+          class="sidebar-link {% if request.endpoint and request.endpoint.startswith('masters.') %}active{% endif %}">
+          <span class="material-icons-outlined">business_center</span>
+          <span>मास्टर डेटा</span>
+        </a>
+        <a href="{{ url_for('masters.office_info') }}"
+          class="sidebar-link {% if request.endpoint == 'masters.office_info' %}active{% endif %}">
+          <span class="material-icons-outlined">corporate_fare</span>
+          <span>कार्यालय माहिती</span>
+        </a>
+        <a href="{{ url_for('reports.index') }}"
+          class="sidebar-link {% if request.endpoint and request.endpoint.startswith('reports.') %}active{% endif %}">
+          <span class="material-icons-outlined">insights</span>
+          <span>अहवाल</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="{{ url_for('auth.logout') }}" class="sidebar-link logout-link">
+          <span class="material-icons-outlined">logout</span>
+          <span>लॉगआऊट</span>
+        </a>
+      </div>
+    </aside>
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <div class="topbar-left">
+          <button class="icon-button" id="sidebarToggle" aria-label="Toggle sidebar">
+            <span class="material-icons-outlined">menu</span>
+          </button>
+          <div class="topbar-title">
+            <p>कार्पोरेट संचालन</p>
+            <h1>{{ title or 'डॅशबोर्ड' }}</h1>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="user-chip">
+            <div class="avatar">
+              {% if current_user.username %}{{ current_user.username[0]|upper }}{% else %}U{% endif %}
+            </div>
+            <div class="user-meta">
+              <span class="user-name">{{ current_user.username or 'वापरकर्ता' }}</span>
+              <span class="user-role">प्रशासक</span>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main class="content-wrapper">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-container">
+          {% for category, message in messages %}
+          <div class="flash-message {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  {% endif %}
+
+  <script>
+    (function () {
+      const body = document.body;
+      const sidebar = document.getElementById('dashboardSidebar');
+      const sidebarToggle = document.getElementById('sidebarToggle');
+      const sidebarClose = document.getElementById('sidebarClose');
+      const sidebarOverlay = document.getElementById('sidebarOverlay');
+      const mq = window.matchMedia('(max-width: 1024px)');
+
+      function isMobile() {
+        return mq.matches;
+      }
+
+      function closeMobileSidebar() {
+        body.classList.remove('sidebar-open');
+        sidebarOverlay && sidebarOverlay.classList.remove('active');
+      }
+
+      function openMobileSidebar() {
+        body.classList.add('sidebar-open');
+        sidebarOverlay && sidebarOverlay.classList.add('active');
+      }
+
+      function toggleSidebar(forceClose = false) {
+        if (!sidebar) return;
+        if (isMobile()) {
+          const shouldClose = forceClose || body.classList.contains('sidebar-open');
+          if (shouldClose) {
+            closeMobileSidebar();
+          } else {
+            openMobileSidebar();
+          }
+          return;
+        }
+
+        if (forceClose) {
+          body.classList.add('sidebar-collapsed');
+        } else {
+          body.classList.toggle('sidebar-collapsed');
+        }
+      }
+
+      mq.addEventListener('change', () => {
+        if (isMobile()) {
+          body.classList.remove('sidebar-collapsed');
+        } else {
+          closeMobileSidebar();
+        }
+      });
+
+      sidebarToggle && sidebarToggle.addEventListener('click', () => toggleSidebar());
+      sidebarClose && sidebarClose.addEventListener('click', () => toggleSidebar(true));
+      sidebarOverlay && sidebarOverlay.addEventListener('click', () => toggleSidebar(true));
+    })();
+  </script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+
+</html>

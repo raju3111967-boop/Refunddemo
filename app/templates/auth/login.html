@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="mr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refund Management System - Login</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Login Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+
+<body>
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-messages" role="alert" aria-live="polite">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">
+            <span>{{ message }}</span>
+            <button type="button" class="btn-close" aria-label="Close" onclick="this.parentElement.remove()">×</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Login Container -->
+    <div class="login-container">
+        <div class="login-card">
+            <!-- Logo Area -->
+            <div class="login-logo">
+                <div class="login-logo-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                </div>
+                <h1 class="login-title">Refund Management System</h1>
+                <p class="login-subtitle">कृपया लॉगिन करा</p>
+            </div>
+
+            <!-- Login Form -->
+            <form method="POST" action="" class="login-form" novalidate>
+                {{ form.hidden_tag() }}
+
+                <!-- Username Field -->
+                <div class="form-group">
+                    <label for="username" class="form-label">वापरकर्ता नाव</label>
+                    <div class="input-wrapper">
+                        {{ form.username(class="form-input", id="username", placeholder="Username", autocomplete="username", aria_required="true", aria_describedby="username-error") }}
+                        <div class="input-icon" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
+                        </div>
+                    </div>
+                    {% if form.username.errors %}
+                    {% for error in form.username.errors %}
+                    <span class="field-error" id="username-error" role="alert">{{ error }}</span>
+                    {% endfor %}
+                    {% endif %}
+                </div>
+
+                <!-- Password Field -->
+                <div class="form-group">
+                    <label for="password" class="form-label">पासवर्ड</label>
+                    <div class="input-wrapper">
+                        {{ form.password(class="form-input", id="password", placeholder="Password", autocomplete="current-password", aria_required="true", aria_describedby="password-error") }}
+                        <div class="input-icon" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                            </svg>
+                        </div>
+                    </div>
+                    {% if form.password.errors %}
+                    {% for error in form.password.errors %}
+                    <span class="field-error" id="password-error" role="alert">{{ error }}</span>
+                    {% endfor %}
+                    {% endif %}
+                </div>
+
+                <!-- Remember Me -->
+                {% if form.remember_me %}
+                <div class="remember-me">
+                    {{ form.remember_me(id="remember_me") }}
+                    {{ form.remember_me.label(for="remember_me") }}
+                </div>
+                {% endif %}
+
+                <!-- Submit Button -->
+                <button type="submit" class="login-button" id="loginBtn">
+                    लॉगिन करा
+                </button>
+            </form>
+
+            <!-- Footer -->
+            <div class="login-footer">
+                विकसक: श्री. राजेश भालेराव | मोबाईल: 9552840443
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript for Loading State -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const loginForm = document.querySelector('.login-form');
+            const loginBtn = document.getElementById('loginBtn');
+
+            if (loginForm && loginBtn) {
+                loginForm.addEventListener('submit', function (e) {
+                    // Add loading state
+                    loginBtn.classList.add('loading');
+                    loginBtn.disabled = true;
+                    loginBtn.textContent = 'लॉगिन करत आहे...';
+                });
+            }
+
+            // Auto-hide flash messages after 5 seconds
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function (alert) {
+                setTimeout(function () {
+                    alert.style.animation = 'slideInRight 0.4s ease-out reverse';
+                    setTimeout(function () {
+                        alert.remove();
+                    }, 400);
+                }, 5000);
+            });
+        });
+    </script>
+</body>
+
+</html>

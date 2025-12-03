@@ -1,0 +1,62 @@
+{% import 'masters/_form_macros.html' as macros %}
+<div class="masters-page">
+  <nav class="page-breadcrumbs" aria-label="breadcrumb">
+    <ol>
+      {% for crumb in breadcrumbs[:-1] %}
+        <li><a href="{{ crumb.href }}">{{ crumb.label }}</a></li>
+      {% endfor %}
+      <li aria-current="page">{{ breadcrumbs[-1].label }}</li>
+    </ol>
+  </nav>
+
+  <section class="page-hero">
+    <div class="hero-icon">
+      <span class="material-icons-outlined">{{ hero_icon }}</span>
+    </div>
+    <div class="hero-text">
+      <p class="hero-subtitle">{{ subtitle }}</p>
+      <h2>{{ title }}</h2>
+    </div>
+    <div class="hero-meta">
+      <span class="status-pill">Enterprise Config</span>
+      <p>Marathi • Corporate UI</p>
+    </div>
+  </section>
+
+  <div class="master-form-layout">
+    <section class="form-card">
+      <header class="section-header">
+        <div>
+          <p class="section-eyebrow">Master Entry</p>
+          <h3>{{ form_title }}</h3>
+        </div>
+        {% if description %}
+        <p class="section-description">{{ description }}</p>
+        {% endif %}
+      </header>
+      <form method="post">
+        {{ form.hidden_tag() }}
+        <div class="form-grid {{ grid_class }}">
+          {% for field in fields %}
+            {% set wtfield = attribute(form, field.name) %}
+            {{ macros.render_field(wtfield, label_text=field.label, placeholder=field.placeholder, required=field.required, input_type=field.type, rows=field.rows, hint=field.hint) }}
+          {% endfor %}
+        </div>
+        <div class="form-action-bar">
+          <div class="action-buttons">
+            <button type="submit" class="action-btn primary">
+              <span class="material-icons-outlined">save</span>
+              <span>{{ submit_label }}</span>
+            </button>
+            {% if list_url %}
+            <a href="{{ list_url }}" class="action-btn ghost">
+              <span class="material-icons-outlined">arrow_back</span>
+              <span>यादीकडे जा</span>
+            </a>
+            {% endif %}
+          </div>
+        </div>
+      </form>
+    </section>
+  </div>
+</div>

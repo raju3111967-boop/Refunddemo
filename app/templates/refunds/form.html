@@ -1,0 +1,297 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="fw-bold text-primary text-shadow">{{ title }}</h2>
+    </div>
+</div>
+
+<form action="" method="post" id="refundForm">
+    {{ form.hidden_tag() }}
+    <div id="stampThresholdAlert" class="alert alert-warning glass-card py-2 px-3 mb-3" style="display:none;">
+        मुद्रांक रक्कम ₹ 5,00,000 पेक्षा जास्त आहे. प्रकरण मा. नोंदणी उपमहानिरीक्षक किंवा मा. नोंदणी महानिरीक्षक, पुणे यांना पाठवावे. सेव्ह केल्यानंतर पत्र तयार होईल.
+    </div>
+
+    <!-- Section A: Party Details -->
+    <div class="glass-card mb-4">
+        <h5 class="fw-bold mb-3 text-primary">A - पक्षकार माहिती</h5>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                {{ form.party_name.label(class="form-label") }}
+                {{ form.party_name(class="glass-input") }}
+            </div>
+            <div class="col-md-6 mb-3">
+                {{ form.mobile_number.label(class="form-label") }}
+                {{ form.mobile_number(class="glass-input") }}
+            </div>
+            <div class="col-md-12 mb-3">
+                {{ form.party_address.label(class="form-label") }}
+                {{ form.party_address(class="glass-input", rows="2") }}
+            </div>
+            <div class="col-md-4 mb-3">
+                {{ form.bank_id.label(class="form-label") }}
+                {{ form.bank_id(class="glass-input") }}
+            </div>
+            <div class="col-md-4 mb-3">
+                {{ form.bank_account_number.label(class="form-label") }}
+                {{ form.bank_account_number(class="glass-input") }}
+            </div>
+            <div class="col-md-4 mb-3">
+                {{ form.bank_ifsc.label(class="form-label") }}
+                {{ form.bank_ifsc(class="glass-input") }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Section B: Stamp Information -->
+    <div class="glass-card mb-4">
+        <h5 class="fw-bold mb-3 text-primary">B - स्टॅम्प माहिती</h5>
+        <div class="row">
+            <div class="col-md-3 mb-3">
+                {{ form.stamp_purchase_date.label(class="form-label") }}
+                {{ form.stamp_purchase_date(class="glass-input", type="date") }}
+            </div>
+            <div class="col-md-3 mb-3">
+                {{ form.sro_id.label(class="form-label") }}
+                {{ form.sro_id(class="glass-input") }}
+            </div>
+            <div class="col-md-3 mb-3">
+                {{ form.document_type_id.label(class="form-label") }}
+                {{ form.document_type_id(class="glass-input") }}
+            </div>
+            <div class="col-md-3 mb-3">
+                {{ form.stamp_type_id.label(class="form-label") }}
+                {{ form.stamp_type_id(class="glass-input") }}
+            </div>
+            <div class="col-md-3 mb-3">
+                {{ form.stamp_cin.label(class="form-label") }}
+                {{ form.stamp_cin(class="glass-input") }}
+            </div>
+            <div class="col-md-3 mb-3">
+                {{ form.stamp_grn.label(class="form-label") }}
+                {{ form.stamp_grn(class="glass-input") }}
+            </div>
+            <div class="col-md-3 mb-3">
+                {{ form.stamp_scroll.label(class="form-label") }}
+                {{ form.stamp_scroll(class="glass-input") }}
+            </div>
+            <div class="col-md-3 mb-3">
+                {{ form.stamp_cin_grn_scroll_date.label(class="form-label") }}
+                {{ form.stamp_cin_grn_scroll_date(class="glass-input", type="date") }}
+            </div>
+            <div class="col-md-4 mb-3">
+                {{ form.online_application_date.label(class="form-label") }}
+                {{ form.online_application_date(class="glass-input", type="date") }}
+            </div>
+            <div class="col-md-4 mb-3">
+                {{ form.online_application_number.label(class="form-label") }}
+                {{ form.online_application_number(class="glass-input") }}
+            </div>
+            <div class="col-md-4 mb-3">
+                {{ form.physical_submission_date.label(class="form-label") }}
+                {{ form.physical_submission_date(class="glass-input", type="date") }}
+            </div>
+            <div class="col-md-12 mb-3">
+                {{ form.refund_reason.label(class="form-label") }}
+                {{ form.refund_reason(class="glass-input", rows="2") }}
+            </div>
+            <div class="col-md-4 mb-3">
+                {{ form.section_id.label(class="form-label") }}
+                {{ form.section_id(class="glass-input") }}
+            </div>
+            <div class="col-md-4 mb-3">
+                {{ form.total_pieces.label(class="form-label") }}
+                {{ form.total_pieces(class="glass-input", type="number") }}
+            </div>
+            <div class="col-md-4 mb-3">
+                {{ form.deduction_rate_id.label(class="form-label") }}
+                {{ form.deduction_rate_id(class="glass-input", id="deduction_rate_id") }}
+            </div>
+            <div class="col-md-4 mb-3">
+                {{ form.stamp_amount.label(class="form-label") }}
+                {{ form.stamp_amount(class="glass-input", type="number", step="0.01", id="stamp_amount") }}
+            </div>
+            <div class="col-md-4 mb-3">
+                {{ form.registration_fee.label(class="form-label") }}
+                {{ form.registration_fee(class="glass-input", type="number", step="0.01", id="registration_fee") }}
+            </div>
+            <div class="col-md-4 mb-3">
+                {{ form.total_amount.label(class="form-label") }}
+                {{ form.total_amount(class="glass-input", type="number", step="0.01", readonly="readonly", style="background: rgba(200,200,200,0.3);") }}
+            </div>
+            <div class="col-md-4 mb-3">
+                {{ form.deduction_amount.label(class="form-label") }}
+                {{ form.deduction_amount(class="glass-input", type="number", step="0.01", readonly="readonly", style="background: rgba(200,200,200,0.3);") }}
+            </div>
+            <div class="col-md-4 mb-3">
+                {{ form.stamp_refund_amount.label(class="form-label") }}
+                {{ form.stamp_refund_amount(class="glass-input", type="number", step="0.01", readonly="readonly", style="background: rgba(200,200,200,0.3);") }}
+            </div>
+            <div class="col-md-4 mb-3">
+                {{ form.registration_fee_refund.label(class="form-label") }}
+                {{ form.registration_fee_refund(class="glass-input", type="number", step="0.01", readonly="readonly", style="background: rgba(200,200,200,0.3);", id="registration_fee_refund") }}
+            </div>
+            <div class="col-md-4 mb-3">
+                {{ form.total_refund_amount.label(class="form-label") }}
+                {{ form.total_refund_amount(class="glass-input", type="number", step="0.01", readonly="readonly", style="background: rgba(100,255,100,0.3); font-weight: bold;") }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Section C: Documents Checklist -->
+    <div class="glass-card mb-4">
+        <h5 class="fw-bold mb-3 text-primary">C - कागदपत्रे</h5>
+        <div class="row">
+            <div class="col-md-4 mb-2">
+                <div class="form-check">
+                    {{ form.doc_gazette_31072024(class="form-check-input") }}
+                    {{ form.doc_gazette_31072024.label(class="form-check-label") }}
+                </div>
+            </div>
+            <div class="col-md-4 mb-2">
+                <div class="form-check">
+                    {{ form.doc_circular_13072011(class="form-check-input") }}
+                    {{ form.doc_circular_13072011.label(class="form-check-label") }}
+                </div>
+            </div>
+            <div class="col-md-4 mb-2">
+                <div class="form-check">
+                    {{ form.doc_gr_24072013(class="form-check-input") }}
+                    {{ form.doc_gr_24072013.label(class="form-check-label") }}
+                </div>
+            </div>
+            <div class="col-md-4 mb-2">
+                <div class="form-check">
+                    {{ form.doc_stamp_genuineness(class="form-check-input") }}
+                    {{ form.doc_stamp_genuineness.label(class="form-check-label") }}
+                </div>
+            </div>
+            <div class="col-md-4 mb-2">
+                <div class="form-check">
+                    {{ form.doc_treasury_certificate(class="form-check-input") }}
+                    {{ form.doc_treasury_certificate.label(class="form-check-label") }}
+                </div>
+            </div>
+            <div class="col-md-4 mb-2">
+                <div class="form-check">
+                    {{ form.doc_affidavit(class="form-check-input") }}
+                    {{ form.doc_affidavit.label(class="form-check-label") }}
+                </div>
+            </div>
+            <div class="col-md-4 mb-2">
+                <div class="form-check">
+                    {{ form.doc_statement(class="form-check-input") }}
+                    {{ form.doc_statement.label(class="form-check-label") }}
+                </div>
+            </div>
+            <div class="col-md-4 mb-2">
+                <div class="form-check">
+                    {{ form.doc_executed(class="form-check-input") }}
+                    {{ form.doc_executed.label(class="form-check-label") }}
+                </div>
+            </div>
+            <div class="col-md-4 mb-2">
+                <div class="form-check">
+                    {{ form.doc_unregistered(class="form-check-input") }}
+                    {{ form.doc_unregistered.label(class="form-check-label") }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section D: Office Processing -->
+    <div class="glass-card mb-4">
+        <h5 class="fw-bold mb-3 text-primary">D - कार्यालय प्रक्रिया</h5>
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                {{ form.deface_number.label(class="form-label") }}
+                {{ form.deface_number(class="glass-input") }}
+            </div>
+            <div class="col-md-4 mb-3">
+                {{ form.deface_date.label(class="form-label") }}
+                {{ form.deface_date(class="glass-input", type="date") }}
+            </div>
+            <div class="col-md-4 mb-3">
+                <!-- scrutiny_date removed -->
+            </div>
+            <!-- Removed fields: stamp_remark_submission_date, stamp_order_date, registration_fee_order_date -->
+        </div>
+    </div>
+
+    <!-- Submit Section -->
+    <div class="glass-card">
+        <div class="d-flex justify-content-between">
+            <a href="{{ url_for('refunds.list_refunds') }}"
+                class="glass-btn btn-secondary text-dark text-decoration-none px-5">रद्द करा</a>
+            {{ form.submit(class="glass-btn btn-primary text-dark px-5") }}
+        </div>
+    </div>
+</form>
+
+<!-- Auto-calculation Script -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const stampAmount = document.getElementById('stamp_amount');
+        const regFee = document.getElementById('registration_fee');
+        const totalAmount = document.getElementById('total_amount');
+        const deductionRate = document.getElementById('deduction_rate_id');
+        const deductionAmount = document.getElementById('deduction_amount');
+        const stampRefundAmount = document.getElementById('stamp_refund_amount');
+        const registrationFeeRefund = document.getElementById('registration_fee_refund');
+        const totalRefundAmount = document.getElementById('total_refund_amount');
+
+        function calculateAmounts() {
+            const stamp = parseFloat(stampAmount.value) || 0;
+            const reg = parseFloat(regFee.value) || 0;
+            const total = stamp + reg;
+            totalAmount.value = total.toFixed(2);
+
+            const alertBox = document.getElementById('stampThresholdAlert');
+            if (stamp > 500000) {
+                alertBox.style.display = 'block';
+            } else {
+                alertBox.style.display = 'none';
+            }
+
+            if (deductionRate.value) {
+                fetch(`/refunds/api/deduction-rate/${deductionRate.value}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        let deduction = 0;
+                        if (data.rate_type === 'STAMP_PAPER') {
+                            deduction = stamp * 0.10;
+                        } else if (data.rate_type === 'SLAB') {
+                            if (stamp <= 20000) {
+                                deduction = 200;
+                            } else if (stamp <= 100000) {
+                                deduction = stamp * 0.01;
+                            } else {
+                                deduction = 1000;
+                            }
+                        } else if (data.rate_type === 'PERCENT') {
+                            deduction = stamp * (data.rate_value / 100);
+                        } else if (data.rate_type === 'FIXED') {
+                            deduction = data.rate_value;
+                        }
+                        deduction = Math.round(deduction);
+                        deductionAmount.value = deduction.toFixed(2);
+                        stampRefundAmount.value = (stamp - deduction).toFixed(2);
+                        registrationFeeRefund.value = reg.toFixed(2);
+                        totalRefundAmount.value = (stamp - deduction + reg).toFixed(2);
+                    })
+                    .catch(error => console.error('Error fetching deduction rate:', error));
+            }
+        }
+
+        [stampAmount, regFee, deductionRate].forEach(el => {
+            el.addEventListener('input', calculateAmounts);
+        });
+
+        // Initial calculation if values are present
+        if (stampAmount.value || regFee.value) {
+            calculateAmounts();
+        }
+    });
+</script>
+{% endblock %}

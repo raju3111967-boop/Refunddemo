@@ -1,0 +1,309 @@
+{% extends "layout.html" %}
+
+{% set fallback_metrics = {
+'total_cases': 1284,
+'pending_approvals': 67,
+'completed_refunds': 980,
+'monthly_summary': '₹ 1.24 कोटी'
+} %}
+{% set metrics = dashboard_metrics if dashboard_metrics is defined else fallback_metrics %}
+
+{% set fallback_recent = [
+{'case_no': 'RFC-2091', 'applicant': 'एम. कुलकर्णी', 'stamp_amount': '₹ 85,000', 'refund_amount': '₹ 78,500', 'date':
+'07 नोव्ह 2025', 'status_slug': 'in-review', 'status_label': 'परीक्षणात'},
+{'case_no': 'RFC-2088', 'applicant': 'श्र्ष्टी बिल्डकॉन', 'stamp_amount': '₹ 1,20,000', 'refund_amount': '₹ 1,08,000',
+'date': '05 नोव्ह 2025', 'status_slug': 'completed', 'status_label': 'पूर्ण'},
+{'case_no': 'RFC-2084', 'applicant': 'ए. देशमुख', 'stamp_amount': '₹ 42,500', 'refund_amount': '₹ 40,375', 'date': '03
+नोव्ह 2025', 'status_slug': 'pending', 'status_label': 'प्रलंबित'},
+{'case_no': 'RFC-2079', 'applicant': 'इन्फिनिटी इन्फ्रा', 'stamp_amount': '₹ 2,20,000', 'refund_amount': '₹ 1,98,000',
+'date': '30 ऑक्ट 2025', 'status_slug': 'completed', 'status_label': 'पूर्ण'}
+] %}
+{% set recent_entries = recent_refunds if recent_refunds is defined else fallback_recent %}
+
+{% block extra_styles %}
+<style>
+  .reports-search-section {
+    margin-bottom: 2rem;
+  }
+
+  .section-header-with-action {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-header-with-action h3 {
+    margin: 0.3rem 0 0;
+    font-size: 1.5rem;
+  }
+
+  .reports-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .report-quick-card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 1.5rem;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    border: 1px solid rgba(15, 23, 42, 0.05);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.3s ease;
+  }
+
+  .report-quick-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 15px 35px rgba(15, 23, 42, 0.15);
+    border-color: rgba(37, 99, 235, 0.3);
+  }
+
+  .report-card-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .report-card-icon .material-icons-outlined {
+    font-size: 28px;
+  }
+
+  .report-card-content {
+    flex: 1;
+  }
+
+  .report-card-content h4 {
+    margin: 0 0 0.25rem;
+    font-size: 1.05rem;
+    color: #111827;
+  }
+
+  .report-card-content p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #6b7280;
+  }
+
+  .report-card-arrow {
+    color: #9ca3af;
+    transition: transform 0.3s ease;
+  }
+
+  .report-quick-card:hover .report-card-arrow {
+    transform: translateX(4px);
+    color: #2563eb;
+  }
+  /* Responsive data table styles: keeps table inside main container */
+  .table-responsive {
+    overflow-x: auto;
+    width: 100%;
+    padding: 10px;
+    box-sizing: border-box;
+  }
+
+  .data-table {
+    width: 100%;
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    border-collapse: collapse;
+    table-layout: fixed;
+    box-sizing: border-box;
+    min-width: 680px;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 10px;
+    text-align: center;
+    vertical-align: middle;
+    font-size: 15px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  }
+
+  .data-table thead th {
+    font-weight: 600;
+    background: #fafafa;
+  }
+
+  /* Column width suggestions to keep proportions */
+  .data-table thead th:first-child { width: 18%; }
+  .data-table thead th:nth-child(2) { width: 30%; }
+  .data-table thead th:nth-child(3),
+  .data-table thead th:nth-child(4) { width: 14%; }
+  .data-table thead th:nth-child(5) { width: 12%; }
+  .data-table thead th:nth-child(6) { width: 12%; }
+
+  .data-table tbody tr:last-child td { border-bottom: none; }
+
+  .data-table tbody td.recent-refund-cell {
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .data-table tbody td.recent-status-cell .status-pill {
+    font-weight: 700;
+  }
+
+  .empty-state { text-align: center; padding: 24px; color: #6b7280; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="cards-grid">
+  <article class="stats-card accent-primary">
+    <div class="card-meta">
+      <span class="material-icons-outlined">case</span>
+      <span class="trend-pill trend-up">+४.५%</span>
+    </div>
+    <h3>एकूण रिफंड प्रकरणे</h3>
+    <p class="metric-value">{{ metrics.total_cases }}</p>
+    <p class="metric-subtext">मागील तिमाहीपेक्षा</p>
+  </article>
+
+  <article class="stats-card accent-warning">
+    <div class="card-meta">
+      <span class="material-icons-outlined">schedule</span>
+      <span class="trend-pill trend-neutral">SLA ९६%</span>
+    </div>
+    <h3>प्रलंबित मंजुरी</h3>
+    <p class="metric-value">{{ metrics.pending_approvals }}</p>
+    <p class="metric-subtext">मंजूरी प्रक्रियेत</p>
+  </article>
+
+  <article class="stats-card accent-success">
+    <div class="card-meta">
+      <span class="material-icons-outlined">task_alt</span>
+      <span class="trend-pill trend-up">+९.१%</span>
+    </div>
+    <h3>पूर्ण झालेली प्रकरणे</h3>
+    <p class="metric-value">{{ metrics.completed_refunds }}</p>
+    <p class="metric-subtext">१५ दिवसात निकाली</p>
+  </article>
+
+  <article class="stats-card accent-slate">
+    <div class="card-meta">
+      <span class="material-icons-outlined">payments</span>
+      <span class="trend-pill trend-down">-१.८%</span>
+    </div>
+    <h3>मासिक रिफंड सारांश</h3>
+    <p class="metric-value">{{ metrics.monthly_summary }}</p>
+    <p class="metric-subtext">एकत्रित वितरण</p>
+  </article>
+</section>
+
+<section class="reports-search-section" id="reportsSection">
+  <div class="section-header-with-action">
+    <div>
+      <p class="eyebrow">अहवाल व्यवस्थापन</p>
+      <h3>द्रुत अहवाल शोध</h3>
+    </div>
+    <a href="{{ url_for('reports.index') }}" class="ghost-button">
+      सर्व अहवाल पर्याय
+      <span class="material-icons-outlined">arrow_forward</span>
+    </a>
+  </div>
+
+  <div class="reports-grid">
+    <a href="{{ url_for('reports.index') }}?type=month_wise" class="report-quick-card">
+      <div class="report-card-icon" style="background: rgba(37, 99, 235, 0.1);">
+        <span class="material-icons-outlined" style="color: #2563EB;">calendar_month</span>
+      </div>
+      <div class="report-card-content">
+        <h4>महिना निहाय अहवाल</h4>
+        <p>मासिक रिफंड डेटा पहा</p>
+      </div>
+      <span class="material-icons-outlined report-card-arrow">chevron_right</span>
+    </a>
+
+    <a href="{{ url_for('reports.index') }}?type=year_wise" class="report-quick-card">
+      <div class="report-card-icon" style="background: rgba(16, 185, 129, 0.1);">
+        <span class="material-icons-outlined" style="color: #10B981;">calendar_today</span>
+      </div>
+      <div class="report-card-content">
+        <h4>वर्ष निहाय अहवाल</h4>
+        <p>वार्षिक रिफंड सारांश</p>
+      </div>
+      <span class="material-icons-outlined report-card-arrow">chevron_right</span>
+    </a>
+
+    <a href="{{ url_for('reports.index') }}?type=office_wise" class="report-quick-card">
+      <div class="report-card-icon" style="background: rgba(249, 115, 22, 0.1);">
+        <span class="material-icons-outlined" style="color: #F97316;">domain</span>
+      </div>
+      <div class="report-card-content">
+        <h4>कार्यालय निहाय अहवाल</h4>
+        <p>SRO-wise विश्लेषण</p>
+      </div>
+      <span class="material-icons-outlined report-card-arrow">chevron_right</span>
+    </a>
+
+    <a href="{{ url_for('reports.index') }}?type=stamp_wise" class="report-quick-card">
+      <div class="report-card-icon" style="background: rgba(236, 72, 153, 0.1);">
+        <span class="material-icons-outlined" style="color: #EC4899;">local_atm</span>
+      </div>
+      <div class="report-card-content">
+        <h4>मुद्रांक प्रकारानुसार अहवाल</h4>
+      </div>
+      <span class="material-icons-outlined report-card-arrow">chevron_right</span>
+    </a>
+  </div>
+
+  <div class="section-header-with-action">
+    <div>
+      <p class="eyebrow">रिफंड व्यवस्थापन</p>
+      <h3>अलीकडील रिफंड नोंदी</h3>
+    </div>
+    <a class="ghost-button" href="{{ url_for('refunds.list_refunds') }}">
+      सर्व नोंदी
+      <span class="material-icons-outlined">chevron_right</span>
+    </a>
+  </div>
+
+  <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>प्रकरण क्रमांक</th>
+              <th>अर्जदार</th>
+              <th>मुद्रांक रक्कम</th>
+              <th>परताव्याची रक्कम</th>
+              <th>दिनांक</th>
+              <th>स्थिती</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for entry in recent_entries %}
+            <tr>
+              <td class="recent-refund-cell">{{ entry.case_no }}</td>
+              <td class="recent-refund-cell">{{ entry.applicant }}</td>
+              <td class="recent-refund-cell">{{ entry.stamp_amount }}</td>
+              <td class="recent-refund-cell">{{ entry.refund_amount }}</td>
+              <td class="recent-refund-cell">{{ entry.date }}</td>
+              <td class="recent-status-cell">
+                <span class="status-pill status-{{ entry.status_slug }}">{{ entry.status_label }}</span>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="6" class="empty-state">रिफंड नोंदी उपलब्ध नाहीत</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+  </section>
+
+{% endblock %}

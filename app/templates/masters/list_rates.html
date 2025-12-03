@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="fw-bold text-primary text-shadow">{{ title }}</h2>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Form Section -->
+    <div class="col-md-4 mb-4">
+        <div class="glass-card">
+            <h5 class="mb-3 fw-bold">नवीन जोडा</h5>
+            <form action="" method="post">
+                {{ form.hidden_tag() }}
+                <div class="mb-3">
+                    {{ form.rate_name.label(class="form-label") }}
+                    {{ form.rate_name(class="glass-input") }}
+                </div>
+                <div class="mb-3">
+                    {{ form.rate_type.label(class="form-label") }}
+                    {{ form.rate_type(class="glass-input") }}
+                </div>
+                <div class="mb-3">
+                    {{ form.rate_value.label(class="form-label") }}
+                    {{ form.rate_value(class="glass-input") }}
+                </div>
+                <div class="d-grid">
+                    {{ form.submit(class="glass-btn btn-primary text-dark") }}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- List Section -->
+    <div class="col-md-8">
+        <div class="glass-card">
+            <div class="table-responsive">
+                <table class="table table-hover table-borderless" style="background: transparent;">
+                    <thead class="border-bottom border-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>नाव</th>
+                            <th>प्रकार</th>
+                            <th>मूल्य</th>
+                            <th>कृती</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ item.id }}</td>
+                            <td>{{ item.rate_name }}</td>
+                            <td>{{ item.rate_type }}</td>
+                            <td>{{ item.rate_value }}</td>
+                            <td>
+                                <a href="{{ url_for('masters.edit_deduction_rate', id=item.id) }}"
+                                    class="btn btn-sm btn-outline-primary glass-btn me-2">संपादित करा</a>
+                                <a href="{{ url_for('masters.delete_deduction_rate', id=item.id) }}"
+                                    class="btn btn-sm btn-outline-danger glass-btn"
+                                    onclick="return confirm('खात्री आहे?')">हटवा</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">माहिती उपलब्ध नाही</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

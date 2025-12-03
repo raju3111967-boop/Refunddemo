@@ -1,0 +1,59 @@
+{% extends "layout.html" %}
+
+{% block extra_styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/masters_index.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="masters-page">
+  <nav class="page-breadcrumbs" aria-label="breadcrumb">
+    <ol>
+      <li><a href="{{ url_for('main.index') }}">डॅशबोर्ड</a></li>
+      <li aria-current="page">व्यावस्थापन</li>
+    </ol>
+  </nav>
+
+  <header class="page-hero">
+    <div class="hero-icon">
+      <span class="material-icons-outlined">settings_suggest</span>
+    </div>
+    <div class="hero-text">
+      <p class="hero-subtitle">Refund सिस्टीममधील सर्व डेटा सेटिंग्ज येथे जोडा, बदला आणि पहा.</p>
+      <h1>व्यावस्थापन</h1>
+    </div>
+    <div class="hero-meta">
+      <span class="status-pill">Enterprise Config</span>
+      <p>Marathi • Corporate Theme</p>
+    </div>
+  </header>
+
+  <section class="cta-bar">
+    <div class="cta-text">नवीन Master जोडण्यासाठी खालील कार्डवर क्लिक करा.</div>
+    <a href="{{ url_for('masters.banks') }}" class="cta-button">
+      <span class="material-icons-outlined">add_circle</span>
+      <span>नवीन नोंद जोडा</span>
+    </a>
+  </section>
+
+  <section class="masters-grid">
+    {% for card in cards %}
+    <article class="master-card" data-card-id="{{ card.id }}" style="--accent: {{ card.accent }}">
+      <div class="card-icon" aria-hidden="true">
+        <span class="material-icons-outlined">{{ card.icon }}</span>
+      </div>
+      <div class="card-body">
+        <p class="card-subtitle">{{ card.subtitle }}</p>
+        <h3>{{ card.title }}</h3>
+      </div>
+      <a href="{{ card.href }}" class="card-link" aria-label="{{ card.title }}">
+        <span class="material-icons-outlined">chevron_right</span>
+      </a>
+    </article>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="{{ url_for('static', filename='js/masters_index.js') }}" defer></script>
+{% endblock %}

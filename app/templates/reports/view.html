@@ -1,0 +1,94 @@
+<section class="records-card">
+    <div class="records-header">
+        <div>
+            <p class="records-eyebrow">Report Results</p>
+            <h4>{{ report_title }}</h4>
+        </div>
+        <div class="header-actions">
+            <span class="badge-chip">{{ results|length }} Records</span>
+            <button onclick="window.print()" class="action-btn ghost small">
+                <span class="material-icons-outlined">print</span>
+                <span>Print</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="records-table-wrapper">
+        <table class="records-table report-table">
+            <thead>
+                <tr>
+                    <th>Case No.</th>
+                    <th>Date</th>
+                    <th>Party Name</th>
+                    <th>Bank</th>
+                    <th>SRO</th>
+                    <th>Stamp Type</th>
+                    <th class="text-right">Amount</th>
+                    <th class="text-right">Refund</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for case in results %}
+                <tr>
+                    <td>{{ case.case_number }}</td>
+                    <td>{{ case.created_at.strftime('%d-%m-%Y') }}</td>
+                    <td>{{ case.party_name }}</td>
+                    <td>{{ case.bank.bank_name if case.bank else '-' }}</td>
+                    <td>{{ case.sro.office_name if case.sro else '-' }}</td>
+                    <td>{{ case.stamp_type.stamp_type if case.stamp_type else '-' }}</td>
+                    <td class="text-right">{{ case.total_amount }}</td>
+                    <td class="text-right">{{ case.total_refund_amount }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="empty-state">No records found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            {% if results %}
+            <tfoot>
+                <tr>
+                    <th colspan="6" class="text-right">Total</th>
+                    <th class="text-right">{{ results|sum(attribute='total_amount') }}</th>
+                    <th class="text-right">{{ results|sum(attribute='total_refund_amount') }}</th>
+                </tr>
+            </tfoot>
+            {% endif %}
+        </table>
+    </div>
+</section>
+
+<style>
+    @media print {
+        body * {
+            visibility: hidden;
+        }
+
+        .report-results,
+        .report-results * {
+            visibility: visible;
+        }
+
+        .report-results {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+        }
+
+        .action-btn {
+            display: none;
+        }
+
+        .dashboard-sidebar,
+        .dashboard-topbar,
+        .page-hero,
+        .form-card {
+            display: none !important;
+        }
+    }
+
+    .text-right {
+        text-align: right;
+    }
+</style>

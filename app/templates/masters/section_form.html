@@ -1,0 +1,86 @@
+{% extends "layout.html" %}
+{% import 'masters/_form_macros.html' as ui %}
+
+{% block extra_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/masters_forms.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="masters-page">
+  
+
+  <div class="master-form-layout {% if sections %}with-records{% endif %}">
+    <section class="form-card">
+      <header class="section-header">
+        <div>
+          <p class="section-eyebrow">Legal Reference</p>
+        </div>
+      </header>
+      <form method="post" action="{{ form_action }}" novalidate>
+        {{ form.hidden_tag() }}
+        {% if is_edit %}
+        <div class="form-banner">
+          <span class="material-icons-outlined">gavel</span>
+          <span>{{ editing_name }} अद्ययावत करत आहोत.</span>
+        </div>
+        {% endif %}
+        <div class="form-grid columns-1">
+          {{ ui.form_field(form.section_name, label_text='कलमाचा क्रमांक', placeholder='उदा. कलम 47', required=True) }}
+          {{ ui.form_field(form.section_description, label_text='कलम वर्णन', placeholder='कायद्यातील संदर्भ नोंदवा', rows=4, hint='ऐच्छिक तपशीलवार वर्णन टाका.') }}
+        </div>
+        <div class="form-action-bar">
+          <div class="action-buttons">
+            {{ ui.save_button('अपडेट करा' if is_edit else 'जतन करा') }}
+            <a href="{{ url_for('masters.index') }}" class="action-btn ghost">
+              <span class="material-icons-outlined">arrow_back</span>
+              <span>Masters डॅशबोर्ड</span>
+            </a>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="records-card">
+      <div class="records-header">
+        <div>
+          <p class="records-eyebrow">कलम सूची</p>
+          <h4>{{ sections|length }} नोंदी</h4>
+        </div>
+        <span class="badge-chip">Legal</span>
+      </div>
+      <div class="records-table-wrapper">
+        <table class="records-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>कलम</th>
+              <th>वर्णन</th>
+              <th>कृती</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in sections %}
+            <tr class="{% if active_id and item.id == active_id %}active-row{% endif %}">
+              <td>{{ item.id }}</td>
+              <td>{{ item.section_name }}</td>
+              <td>{{ item.section_description or '—' }}</td>
+              <td>
+                <div class="record-actions">
+                  <a href="{{ url_for('masters.edit_section', id=item.id) }}" class="edit-link">संपादित करा</a>
+                  <a href="{{ url_for('masters.delete_section', id=item.id) }}" class="delete-link"
+                    onclick="return confirm('ही कलम नोंद हटवायची का?');">हटवा</a>
+                </div>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4" class="empty-state">कलम माहिती उपलब्ध नाही.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

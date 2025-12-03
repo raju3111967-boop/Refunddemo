@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="glass-card">
+            <h4 class="mb-4 fw-bold text-center">{{ title }}</h4>
+            <form action="" method="post">
+                {{ form.hidden_tag() }}
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form.office_name.label(class="form-label") }}
+                        {{ form.office_name(class="glass-input") }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form.office_phone.label(class="form-label") }}
+                        {{ form.office_phone(class="glass-input") }}
+                    </div>
+                    <div class="col-md-12 mb-3">
+                        {{ form.office_address.label(class="form-label") }}
+                        {{ form.office_address(class="glass-input") }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form.office_email.label(class="form-label") }}
+                        {{ form.office_email(class="glass-input") }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form.signing_officer_name.label(class="form-label") }}
+                        {{ form.signing_officer_name(class="glass-input") }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form.signing_officer_designation.label(class="form-label") }}
+                        {{ form.signing_officer_designation(class="glass-input") }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form.senior_clerk_name.label(class="form-label") }}
+                        {{ form.senior_clerk_name(class="glass-input") }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form.junior_clerk_name.label(class="form-label") }}
+                        {{ form.junior_clerk_name(class="glass-input") }}
+                    </div>
+                </div>
+                <div class="d-grid mt-4">
+                    {{ form.submit(class="glass-btn btn-primary text-dark") }}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

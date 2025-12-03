@@ -1,0 +1,78 @@
+{% extends "layout.html" %}
+{% import 'masters/_form_macros.html' as ui %}
+
+{% block extra_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/masters_forms.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="masters-page">
+  
+
+  <div class="master-form-layout">
+    <section class="form-card">
+      <header class="section-header">
+        <div>
+          <p class="section-eyebrow">Office Identity</p>
+        </div>
+      </header>
+      <div class="alert info-callout">
+        <span class="material-icons-outlined" aria-hidden="true">info</span>
+        <div>
+          <strong>माहिती:</strong> कार्यालयाचे नाव, पत्ता व अधिकारी यांची माहिती भरा.
+        </div>
+      </div>
+      <form method="post" action="{{ form_action }}" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="form-grid columns-2">
+          {{ ui.form_field(form.office_name, label_text='कार्यालयाचे पूर्ण नाव', placeholder='उदा. पुणे जिल्हा निबंधक कार्यालय', required=True) }}
+          {{ ui.form_field(form.office_phone, label_text='फोन नंबर', placeholder='+91-0000000000') }}
+          {{ ui.form_field(form.office_email, label_text='ई-मेल', placeholder='office@example.com') }}
+          {{ ui.form_field(form.signing_officer_name, label_text='अधिकारीचे नाव', required=True) }}
+          {{ ui.form_field(form.signing_officer_designation, label_text='अधिकारीचे पदनाम', required=True) }}
+          {{ ui.form_field(form.senior_clerk_name, label_text='वरिष्ठ लिपीक') }}
+          {{ ui.form_field(form.junior_clerk_name, label_text='कनिष्ठ लिपीक') }}
+          {{ ui.form_field(form.office_address, label_text='कार्यालयाचा पत्ता', rows=4, placeholder='संपूर्ण पत्ता प्रविष्ट करा', required=True, extra_classes='columns-2-span') }}
+        </div>
+        <div class="form-action-bar">
+          <div class="action-buttons">
+            {{ ui.save_button('माहिती जतन करा') }}
+            <a href="{{ url_for('masters.index') }}" class="action-btn ghost">
+              <span class="material-icons-outlined">arrow_back</span>
+              <span>Masters डॅशबोर्ड</span>
+            </a>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="records-card">
+      <div class="records-header">
+        <div>
+          <p class="records-eyebrow">Live Profile</p>
+          <h4>{{ info.office_name or 'नामनिर्दिष्ट नाही' }}</h4>
+        </div>
+        <span class="badge-chip">सक्रिय</span>
+      </div>
+      <div class="detail-grid">
+        <div class="detail-item">
+          <h5>कार्यालय पत्ता</h5>
+          <p>{{ info.office_address or '—' }}</p>
+        </div>
+        <div class="detail-item">
+          <h5>संपर्क</h5>
+          <p>{{ info.office_phone or '—' }}<br>{{ info.office_email or '—' }}</p>
+        </div>
+        <div class="detail-item">
+          <h5>प्रमुख अधिकारी</h5>
+          <p>{{ info.signing_officer_name or '—' }}<br>{{ info.signing_officer_designation or '' }}</p>
+        </div>
+        <div class="detail-item">
+          <h5>लिपीक मंडळ</h5>
+          <p>Senior: {{ info.senior_clerk_name or '—' }}<br>Junior: {{ info.junior_clerk_name or '—' }}</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+  <div class="col-md-12 d-flex justify-content-between align-items-center">
+    <h2 class="fw-bold text-primary text-shadow">{{ title }}</h2>
+    <button class="glass-btn btn-primary text-dark" onclick="window.print()">प्रिंट</button>
+  </div>
+  <div class="col-md-12">
+    <div class="glass-card p-4">
+      <div class="mb-3">
+        <div class="d-flex justify-content-between">
+          <div>
+            <div class="fw-bold">{{ office.office_name if office and office.office_name else 'कार्यालय' }}</div>
+            <div class="text-muted">{{ office.office_address if office and office.office_address else '' }}</div>
+            <div class="text-muted">दिनांक: {{ case.created_at.strftime('%d/%m/%Y') if case.created_at else '' }}</div>
+          </div>
+          <div class="text-end">
+            <div>प्रकरण क्र.: {{ case.case_number }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <div>प्रति,</div>
+        <div class="fw-bold">मा. नोंदणी उपमहानिरीक्षक / मा. नोंदणी महानिरीक्षक, पुणे</div>
+      </div>
+
+      <div class="mb-3">
+        <div class="fw-bold">विषय: मुद्रांक परतावा प्रकरण – ₹ 5,00,000 पेक्षा अधिक रक्कम</div>
+      </div>
+
+      <div class="mb-3">
+        <p>
+          {{ case.party_name }} यांच्या मुद्रांक परतावा संदर्भातील प्रकरण क्र. {{ case.case_number }} हे
+          तपासणीअंती सादर करत आहोत. संबंधित मुद्रांक रक्कम ₹ {{ "{:,.2f}".format(case.stamp_amount) if case.stamp_amount else '0.00' }}
+          असून ती निर्धारित मर्यादा ₹ 5,00,000 पेक्षा अधिक असल्यामुळे प्रकरण पुढील कार्यवाहीसाठी पाठविण्यात येत आहे.
+        </p>
+        <p>
+          प्रकरणाचा संक्षेप:
+        </p>
+        <ul>
+          <li>पक्षकार: {{ case.party_name }}</li>
+          <li>मुद्रांक रक्कम: ₹ {{ "{:,.2f}".format(case.stamp_amount) if case.stamp_amount else '0.00' }}</li>
+          <li>नोंदणी फी: ₹ {{ "{:,.2f}".format(case.registration_fee) if case.registration_fee else '0.00' }}</li>
+          <li>कपात रक्कम: ₹ {{ "{:,.2f}".format(case.deduction_amount) if case.deduction_amount else '0.00' }}</li>
+          <li>मुद्रांक परतावा: ₹ {{ "{:,.2f}".format(case.stamp_refund_amount) if case.stamp_refund_amount else '0.00' }}</li>
+          <li>नोंदणी फी परतावा: ₹ {{ "{:,.2f}".format(case.registration_fee_refund) if case.registration_fee_refund else '0.00' }}</li>
+          <li>एकूण परतावा: ₹ {{ "{:,.2f}".format(case.total_refund_amount) if case.total_refund_amount else '0.00' }}</li>
+        </ul>
+      </div>
+
+      <div class="mb-4">
+        <p>
+          आवश्यक कागदपत्रे व नोंदी संलग्न केलेल्या आहेत. कृपया यावर पुढील कार्यवाही करावी.
+        </p>
+      </div>
+
+      <div class="mt-5">
+        <div class="fw-bold">{{ office.signing_officer_name if office and office.signing_officer_name else 'अधिकारी' }}</div>
+        <div class="text-muted">{{ office.signing_officer_designation if office and office.signing_officer_designation else 'पद' }}</div>
+        <div class="text-muted">{{ office.office_name if office and office.office_name else '' }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

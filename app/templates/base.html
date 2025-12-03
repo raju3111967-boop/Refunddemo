@@ -1,0 +1,96 @@
+﻿<!doctype html>
+<html lang="mr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if title %}{{ title }} - Refund System{% else %}Refund System{% endif %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  {% if current_user.is_authenticated %}
+  <div class="sidebar-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <h3>Refund System</h3>
+      </div>
+      <ul class="sidebar-menu">
+        <li class="sidebar-menu-item">
+          <a href="{{ url_for('main.index') }}" class="sidebar-menu-link">
+            <span>📊 डॅशबोर्ड</span>
+          </a>
+        </li>
+        <li class="sidebar-menu-item">
+          <a href="javascript:void(0)" class="sidebar-menu-link" onclick="toggleSubmenu('masterSubmenu')">
+            <span>🗂️ मास्टर डेटा</span>
+            <span class="sidebar-toggle-icon" id="masterSubmenuIcon">▶</span>
+          </a>
+          <ul class="sidebar-submenu" id="masterSubmenu">
+            <li class="sidebar-submenu-item">
+              <a href="{{ url_for('masters.banks') }}" class="sidebar-submenu-link">बँक</a>
+            </li>
+            <li class="sidebar-submenu-item">
+              <a href="{{ url_for('masters.sros') }}" class="sidebar-submenu-link">SRO</a>
+            </li>
+            <li class="sidebar-submenu-item">
+              <a href="{{ url_for('masters.document_types') }}" class="sidebar-submenu-link">दस्तऐवज प्रकार</a>
+            </li>
+            <li class="sidebar-submenu-item">
+              <a href="{{ url_for('masters.stamp_types') }}" class="sidebar-submenu-link">मुद्रांक प्रकार</a>
+            </li>
+            <li class="sidebar-submenu-item">
+              <a href="{{ url_for('masters.sections') }}" class="sidebar-submenu-link">कलम</a>
+            </li>
+            <li class="sidebar-submenu-item">
+              <a href="{{ url_for('masters.deduction_rates') }}" class="sidebar-submenu-link">कपात दर</a>
+            </li>
+            <li class="sidebar-submenu-item">
+              <a href="{{ url_for('masters.office_info') }}" class="sidebar-submenu-link">कार्यालय माहिती</a>
+            </li>
+          </ul>
+        </li>
+        <li class="sidebar-menu-item">
+          <a href="{{ url_for('refunds.list_refunds') }}" class="sidebar-menu-link">
+            <span>📝 रिफंड प्रकरणे</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+    <div class="main-content">
+      <div class="top-navbar">
+        <span class="user-info">Welcome, {{ current_user.username }}</span>
+        <a href="{{ url_for('auth.logout') }}" class="logout-btn">Logout</a>
+      </div>
+      <div class="content-area">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show glass-card py-2 px-3 mb-3" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+  </div>
+  <script>
+    function toggleSubmenu(id) {
+      const submenu = document.getElementById(id);
+      const icon = document.getElementById(id + 'Icon');
+      if (submenu.classList.contains('show')) {
+        submenu.classList.remove('show');
+        icon.classList.remove('rotated');
+      } else {
+        submenu.classList.add('show');
+        icon.classList.add('rotated');
+      }
+    }
+  </script>
+  {% endif %}
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

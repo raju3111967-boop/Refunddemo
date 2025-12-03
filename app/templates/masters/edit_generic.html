@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="glass-card">
+            <h4 class="mb-4 fw-bold">{{ title }}</h4>
+            <form action="" method="post">
+                {{ form.hidden_tag() }}
+                {% for field in form %}
+                {% if field.name != 'csrf_token' and field.name != 'submit' %}
+                <div class="mb-3">
+                    {{ field.label(class="form-label") }}
+                    {{ field(class="glass-input") }}
+                    {% for error in field.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% endfor %}
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="javascript:history.back()"
+                        class="glass-btn btn-secondary text-dark text-decoration-none">मागे जा</a>
+                    {{ form.submit(class="glass-btn btn-primary text-dark") }}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

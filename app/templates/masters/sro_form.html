@@ -1,0 +1,83 @@
+{% extends "layout.html" %}
+{% import 'masters/_form_macros.html' as ui %}
+
+{% block extra_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/masters_forms.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="masters-page">
+  
+
+  <div class="master-form-layout {% if sros %}with-records{% endif %}">
+    <section class="form-card">
+      <header class="section-header">
+        <div>
+          <p class="section-eyebrow">SRO Management</p>
+        </div>
+      </header>
+      <form method="post" action="{{ form_action }}" novalidate>
+        {{ form.hidden_tag() }}
+        {% if is_edit %}
+        <div class="form-banner">
+          <span class="material-icons-outlined">badge</span>
+          <span>{{ editing_name }} संपादन चालू</span>
+        </div>
+        {% endif %}
+        <div class="form-grid columns-1">
+          {{ ui.form_field(form.office_name, label_text='कार्यालयाचे पूर्ण नाव', placeholder='उदा. पुणे शहर-१', required=True) }}
+        </div>
+        <div class="form-action-bar">
+          <div class="action-buttons">
+            {{ ui.save_button('अपडेट करा' if is_edit else 'जतन करा') }}
+            <a href="{{ url_for('masters.index') }}" class="action-btn ghost">
+              <span class="material-icons-outlined">arrow_back</span>
+              <span>Masters डॅशबोर्ड</span>
+            </a>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="records-card">
+      <div class="records-header">
+        <div>
+          <p class="records-eyebrow">Available SROs</p>
+          <h4>{{ sros|length }} Active</h4>
+        </div>
+        <span class="badge-chip">Registry</span>
+      </div>
+      <div class="records-table-wrapper">
+        <table class="records-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>कार्यालय</th>
+              <th>कृती</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for sro in sros %}
+            <tr class="{% if active_id and sro.id == active_id %}active-row{% endif %}">
+              <td>{{ sro.id }}</td>
+              <td>{{ sro.office_name }}</td>
+              <td>
+                <div class="record-actions">
+                  <a href="{{ url_for('masters.edit_sro', id=sro.id) }}" class="edit-link">संपादित करा</a>
+                  <a href="{{ url_for('masters.delete_sro', id=sro.id) }}" class="delete-link"
+                    onclick="return confirm('हटवायचे का?');">हटवा</a>
+                </div>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="3" class="empty-state">SRO नोंदी उपलब्ध नाहीत.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

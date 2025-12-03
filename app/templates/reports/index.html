@@ -1,0 +1,267 @@
+{% extends "layout.html" %}
+{% import 'masters/_form_macros.html' as ui %}
+
+{% block extra_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/masters_forms.css') }}">
+<style>
+    .report-filter-section {
+        display: none;
+    }
+
+    .report-filter-section.active {
+        display: grid;
+    }
+
+    .report-type-selector {
+        margin-bottom: 2rem;
+    }
+
+    .report-type-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .report-type-card {
+        background: var(--masters-card-bg);
+        border: 2px solid var(--masters-border);
+        border-radius: 16px;
+        padding: 1.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+    }
+
+    .report-type-card:hover {
+        border-color: var(--masters-primary);
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.15);
+        transform: translateY(-2px);
+    }
+
+    .report-type-card.selected {
+        border-color: var(--masters-primary);
+        background: rgba(37, 99, 235, 0.05);
+    }
+
+    .report-type-card .icon {
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 1rem;
+        background: rgba(37, 99, 235, 0.1);
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        color: var(--masters-primary);
+    }
+
+    .report-type-card h4 {
+        margin: 0 0 0.5rem;
+        color: var(--masters-dark);
+        font-size: 1.1rem;
+    }
+
+    .report-type-card p {
+        margin: 0;
+        color: var(--masters-muted);
+        font-size: 0.9rem;
+    }
+
+    .results-section {
+        margin-top: 2rem;
+    }
+
+    .print-btn {
+        float: right;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="masters-page">
+    <section class="page-hero">
+        <div class="hero-icon">
+            <span class="material-icons-outlined">insights</span>
+        </div>
+        <div class="hero-text">
+            <p class="hero-subtitle">Generate & View Reports</p>
+            <h2>अहवाल व्यवस्थापन</h2>
+        </div>
+        <div class="hero-meta">
+            <span class="status-pill">Reporting</span>
+            <p>Marathi • Analytics</p>
+        </div>
+    </section>
+
+    <div class="master-form-layout">
+        <section class="form-card">
+            <header class="section-header">
+                <div>
+                    <p class="section-eyebrow">Report Selection</p>
+                    <h3>अहवाल प्रकार निवडा</h3>
+                </div>
+            </header>
+
+            <!-- Report Type Selection Cards -->
+            <div class="report-type-grid">
+                <!-- Custom Search (moved to top) -->
+                <div class="report-type-card" data-report-type="custom_search">
+                    <div class="icon">
+                        <span class="material-icons-outlined">search</span>
+                    </div>
+                    <h4>तपशीलवार शोध अहवाल <span
+                            style="background:#2563EB;color:#fff;font-size:0.7rem;padding:2px 6px;border-radius:4px;vertical-align:middle;margin-left:4px;">NEW</span>
+                    </h4>
+                    <p>Custom Detailed Search</p>
+                </div>
+
+                <div class="report-type-card" data-report-type="month_wise">
+                    <div class="icon">
+                        <span class="material-icons-outlined">calendar_month</span>
+                    </div>
+                    <h4>महिना निहाय अहवाल</h4>
+                    <p>Monthly Report</p>
+                </div>
+                <div class="report-type-card" data-report-type="year_wise">
+                    <div class="icon">
+                        <span class="material-icons-outlined">calendar_today</span>
+                    </div>
+                    <h4>वर्ष निहाय अहवाल</h4>
+                    <p>Yearly Report</p>
+                </div>
+                <div class="report-type-card" data-report-type="office_wise">
+                    <div class="icon">
+                        <span class="material-icons-outlined">domain</span>
+                    </div>
+                    <h4>कार्यालय निहाय अहवाल</h4>
+                    <p>Office-wise Report</p>
+                </div>
+                <div class="report-type-card" data-report-type="stamp_wise">
+                    <div class="icon">
+                        <span class="material-icons-outlined">local_atm</span>
+                    </div>
+                    <h4>मुद्रांक प्रकारानुसार अहवाल</h4>
+                    <p>Stamp Type Report</p>
+                </div>
+                <div class="report-type-card" data-report-type="date_range">
+                    <div class="icon">
+                        <span class="material-icons-outlined">date_range</span>
+                    </div>
+                    <h4>दिनांक ते दिनांक अहवाल</h4>
+                    <p>Date Range Report</p>
+                </div>
+            </div>
+
+            <!-- Report Filter Form -->
+            <form method="post" action="{{ url_for('reports.index') }}" novalidate id="reportForm"
+                style="margin-top: 2rem;">
+                {{ form.hidden_tag() }}
+                <!-- Hidden field for report type -->
+                {{ form.report_type(style="display: none;") }}
+                <div class="form-grid">
+                    <!-- Month-wise fields -->
+                    <div id="month_wise_fields" class="report-filter-section columns-2-span form-grid columns-2">
+                        {{ ui.form_field(form.month, label_text='महिना निवडा', required=True) }}
+                        {{ ui.form_field(form.year, label_text='वर्ष निवडा', required=True) }}
+                    </div>
+                    <!-- Year-wise fields -->
+                    <div id="year_wise_fields" class="report-filter-section columns-2-span">
+                        {{ ui.form_field(form.year, label_text='वर्ष निवडा', required=True) }}
+                    </div>
+                    <!-- Office-wise fields -->
+                    <div id="office_wise_fields" class="report-filter-section columns-2-span">
+                        {{ ui.form_field(form.sro_id, label_text='कार्यालय (SRO) निवडा', required=True) }}
+                    </div>
+                    <!-- Stamp-wise fields -->
+                    <div id="stamp_wise_fields" class="report-filter-section columns-2-span">
+                        {{ ui.form_field(form.stamp_type_id, label_text='मुद्रांक प्रकार निवडा', required=True) }}
+                    </div>
+                    <!-- Date range fields -->
+                    <div id="date_range_fields" class="report-filter-section columns-2-span form-grid columns-2">
+                        {{ ui.form_field(form.from_date, label_text='दिनांक पासून', required=True) }}
+                        {{ ui.form_field(form.to_date, label_text='दिनांक पर्यंत', required=True) }}
+                    </div>
+                    <!-- Custom Search Fields -->
+                    <div id="custom_search_fields" class="report-filter-section columns-2-span form-grid columns-2">
+                        {{ ui.form_field(form.case_number, label_text='केस क्रमांक') }}
+                        {{ ui.form_field(form.party_name, label_text='पक्षकाराचे नाव') }}
+                        {{ ui.form_field(form.bank_id, label_text='बँक') }}
+                        {{ ui.form_field(form.document_type_id, label_text='दस्तऐवज प्रकार') }}
+                        {{ ui.form_field(form.section_id, label_text='कलम') }}
+                        {{ ui.form_field(form.sro_id, label_text='कार्यालय (SRO)') }}
+                        {{ ui.form_field(form.stamp_type_id, label_text='मुद्रांक प्रकार') }}
+                        <div class="form-grid columns-2 columns-2-span" style="gap: 18px; margin: 0;">
+                            {{ ui.form_field(form.min_amount, label_text='किमान रक्कम') }}
+                            {{ ui.form_field(form.max_amount, label_text='कमाल रक्कम') }}
+                        </div>
+                    </div>
+                </div>
+                <div class="form-action-bar" id="submitSection" style="display: none;">
+                    <div class="action-buttons">
+                        {{ ui.save_button('अहवाल तयार करा', icon='search') }}
+                        <a href="{{ url_for('reports.index') }}" class="action-btn ghost">
+                            <span class="material-icons-outlined">refresh</span>
+                            <span>रीसेट करा</span>
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    {% if results is not none %}
+    <div class="results-section">
+        {% include 'reports/view.html' %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const reportTypeCards = document.querySelectorAll('.report-type-card');
+        const reportTypeInput = document.getElementById('report_type');
+        const submitSection = document.getElementById('submitSection');
+        const filterSections = {
+            'month_wise': document.getElementById('month_wise_fields'),
+            'year_wise': document.getElementById('year_wise_fields'),
+            'office_wise': document.getElementById('office_wise_fields'),
+            'stamp_wise': document.getElementById('stamp_wise_fields'),
+            'date_range': document.getElementById('date_range_fields'),
+            'custom_search': document.getElementById('custom_search_fields')
+        };
+        function hideAllSections() {
+            Object.values(filterSections).forEach(section => {
+                if (section) section.classList.remove('active');
+            });
+            reportTypeCards.forEach(card => card.classList.remove('selected'));
+            submitSection.style.display = 'none';
+        }
+        function showSection(reportType) {
+            hideAllSections();
+            if (filterSections[reportType]) {
+                filterSections[reportType].classList.add('active');
+                submitSection.style.display = 'flex';
+                reportTypeInput.value = reportType;
+                const selectedCard = document.querySelector(`[data-report-type="${reportType}"]`);
+                if (selectedCard) {
+                    selectedCard.classList.add('selected');
+                    selectedCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }
+        }
+        reportTypeCards.forEach(card => {
+            card.addEventListener('click', function () {
+                const reportType = this.getAttribute('data-report-type');
+                showSection(reportType);
+            });
+        });
+        const currentReportType = reportTypeInput.value;
+        if (currentReportType) {
+            showSection(currentReportType);
+        }
+    });
+</script>
+{% endblock %}

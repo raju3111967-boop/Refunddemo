@@ -1,0 +1,191 @@
+{% extends "layout.html" %}
+{% macro render_field(field, label_text=None, placeholder='', hint='', required=False, extra_classes='', input_type=None, rows=None, readonly=False, data_required=False) %}
+  <div class="form-field {{ extra_classes }}" data-field-name="{{ field.name }}">
+    <label class="field-label">
+      {{ label_text or field.label.text }}
+      {% if required %}<span class="required-dot" aria-hidden="true">*</span>{% endif %}
+    </label>
+    {% if rows %}
+      {{ field(class="field-control", placeholder=placeholder, rows=rows, required='required' if required else None, readonly='readonly' if readonly else None, data_required='true' if data_required else None) }}
+    {% else %}
+      {{ field(class="field-control", placeholder=placeholder, type=input_type if input_type else None, required='required' if required else None, readonly='readonly' if readonly else None, data_required='true' if data_required else None) }}
+    {% endif %}
+    {% if hint %}<p class="field-hint">{{ hint }}</p>{% endif %}
+    {% for error in field.errors %}
+      <p class="field-error" role="alert">{{ error }}</p>
+    {% endfor %}
+    <p class="field-error client-error" data-role="client-error"></p>
+  </div>
+{% endmacro %}
+
+{% block extra_styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/refunds_add.css') }}">
+{% endblock %}
+
+{% block content %}
+  <div class="refunds-add-page">
+    <nav class="page-breadcrumbs" aria-label="breadcrumb">
+      <ol>
+        <li><a href="{{ url_for('main.index') }}">डॅशबोर्ड</a></li>
+        <li><a href="{{ url_for('refunds.list_refunds') }}">Refund</a></li>
+        <li aria-current="page">नवीन Refund नोंद</li>
+      </ol>
+    </nav>
+
+    <section class="page-hero">
+      <div class="hero-icon">
+        <span class="material-icons-outlined">request_quote</span>
+      </div>
+      <div class="hero-text">
+        <p class="hero-subtitle">नवीन Refund केस नोंदणी फॉर्म (/refunds/add)</p>
+        <h2>अनोंदणीकृत दस्तऐवज मुद्रांक परतावा</h2>
+      </div>
+      <div class="hero-meta">
+        <span class="status-pill">Enterprise Form</span>
+        <p>Marathi • Corporate UI</p>
+      </div>
+    </section>
+
+    <form method="post" id="refundsEnterpriseForm" novalidate>
+      {{ form.hidden_tag() }}
+
+      <section class="form-card" id="sectionA">
+        <header class="section-header">
+          <div class="section-pill">A</div>
+          <div>
+            <p class="section-eyebrow">पक्षकारांची माहिती</p>
+            <h3>अर्जदार, बँक व संपर्क संबंधी माहिती भरा.</h3>
+          </div>
+        </header>
+        <div class="form-grid columns-3">
+          {{ render_field(form.case_number, label_text='प्रकरण क्रमांक', placeholder='REF/2025/001', extra_classes='span-1', readonly=True, hint='प्रकरण सेव्ह केल्यावर क्रमांक निश्चित केला जाईल.') }}
+          {{ render_field(form.party_name, label_text='पक्षकाराचे नांव', placeholder='उदा. श्रीमती ए. देशमुख', required=True, data_required=True, extra_classes='span-2') }}
+          {{ render_field(form.party_address, label_text='पत्ता', placeholder='पत्ता प्रविष्ट करा', rows=3, required=True, data_required=True, extra_classes='span-3') }}
+          {{ render_field(form.bank_id, label_text='अर्जदारांचा बँकेचे नांव', required=True, data_required=True) }}
+          {{ render_field(form.bank_account_number, label_text='बँक अकाऊंट नंबर', required=True, data_required=True) }}
+          {{ render_field(form.bank_ifsc, label_text='बँक IFSC कोड', required=True, data_required=True) }}
+          {{ render_field(form.mobile_number, label_text='मोबाईल नंबर (ऐच्छिक)', placeholder='१० अंकी क्रमांक', required=False, extra_classes='span-1') }}
+        </div>
+      </section>
+
+      <section class="form-card" id="sectionB">
+        <header class="section-header">
+          <div class="section-pill">B</div>
+          <div>
+            <p class="section-eyebrow">स्टॅम्प संबंधी माहिती</p>
+            <h3>स्टॅम्प, दस्तऐवज व रक्कम संबंधी सर्व माहिती भरा.</h3>
+          </div>
+        </header>
+        <div class="section-alert" id="stampThresholdAlert" role="alert" hidden>
+          <span class="material-icons-outlined" aria-hidden="true">info</span>
+          <div>
+            <h4>महत्वाची सूचना</h4>
+            <p>मुद्रांक रक्कम ₹ ५,००,००० पेक्षा जास्त आहे. हे प्रकरण मा. नोंदणी उपमहानिरीक्षक / मा. नोंदणी महानिरीक्षक, पुणे यांना पाठवावे. सेव्ह केल्यावर पत्र तयार होईल.</p>
+          </div>
+        </div>
+        <div class="form-grid columns-3">
+          {{ render_field(form.stamp_purchase_date, label_text='स्टॅम्प खरेदी दिनांक', required=True, data_required=True, input_type='date', hint='dd/mm/yyyy') }}
+          {{ render_field(form.sro_id, label_text='दुय्यम निबंधक कार्यालयाचे नाव', required=True, data_required=True) }}
+          {{ render_field(form.document_type_id, label_text='दस्तऐवजाचा प्रकार', required=True, data_required=True) }}
+          {{ render_field(form.stamp_type_id, label_text='मुद्रांकाचा प्रकार', required=True, data_required=True) }}
+          {{ render_field(form.stamp_cin, label_text='स्टॅम्प CIN नंबर', required=True, data_required=True) }}
+          {{ render_field(form.stamp_grn, label_text='स्टॅम्प GRN नंबर', required=True, data_required=True) }}
+          {{ render_field(form.stamp_scroll, label_text='स्टॅम्प Scroll नंबर', required=True, data_required=True) }}
+          {{ render_field(form.stamp_cin_grn_scroll_date, label_text='CIN/GRN/Scroll दिनांक', required=True, data_required=True, input_type='date', hint='dd/mm/yyyy') }}
+          {{ render_field(form.online_application_date, label_text='ऑनलाईन अर्ज दिनांक', required=True, data_required=True, input_type='date') }}
+          {{ render_field(form.online_application_number, label_text='ऑनलाईन अर्ज क्रमांक', required=True, data_required=True) }}
+          {{ render_field(form.physical_submission_date, label_text='अर्ज समक्ष दाखल दिनांक', required=True, data_required=True, input_type='date') }}
+          {{ render_field(form.refund_reason, label_text='परतावा मागणीचे कारण', rows=3, required=True, data_required=True, extra_classes='span-3') }}
+          {{ render_field(form.section_id, label_text='कलम', required=True, data_required=True) }}
+          {{ render_field(form.total_pieces, label_text='एकूण नग', required=True, data_required=True, input_type='number') }}
+          {{ render_field(form.deduction_rate_id, label_text='कपात दर', required=True, data_required=True) }}
+          {{ render_field(form.stamp_amount, label_text='मुद्रांक रक्कम', required=True, data_required=True, input_type='number', extra_classes='span-1 highlight-field') }}
+          {{ render_field(form.registration_fee, label_text='नोंदणी फी', required=True, data_required=True, input_type='number', extra_classes='span-1') }}
+          {{ render_field(form.total_amount, label_text='एकूण (मुद्रांक + नोंदणी फी)', readonly=True, extra_classes='span-1 readonly-field') }}
+          {{ render_field(form.deduction_amount, label_text='कपात रक्कम', readonly=True, extra_classes='span-1 readonly-field') }}
+          {{ render_field(form.stamp_refund_amount, label_text='मुद्रांक परतावा', readonly=True, extra_classes='span-1 readonly-field') }}
+          {{ render_field(form.registration_fee_refund, label_text='नोंदणी फी परतावा', readonly=True, extra_classes='span-1 readonly-field') }}
+          {{ render_field(form.total_refund_amount, label_text='एकूण परतावा रक्कम (मुद्रांक + नोंदणी)', readonly=True, extra_classes='span-2 readonly-field emphasis-field') }}
+        </div>
+      </section>
+
+      <section class="form-card" id="sectionC">
+        <header class="section-header">
+          <div class="section-pill">C</div>
+          <div>
+            <p class="section-eyebrow">आवश्यक कागदपत्रांची तपासणी</p>
+            <h3>सर्व समर्थन कागदपत्रांची खात्री करा.</h3>
+          </div>
+        </header>
+        <div class="checklist-grid">
+          <label class="check-item">{{ form.doc_gazette_31072024(class="check-input") }}<span>शासन राजपत्र 31/07/2024 नुसार अर्ज मुदतीत आहे</span></label>
+          <label class="check-item">{{ form.doc_circular_13072011(class="check-input") }}<span>दिनांक 13/07/2011 आदेशाची पुर्तता केली आहे</span></label>
+          <label class="check-item">{{ form.doc_gr_24072013(class="check-input") }}<span>शासन निर्णय 24/07/2013 ची पुर्तता केली आहे</span></label>
+          <label class="check-item">{{ form.doc_stamp_genuineness(class="check-input") }}<span>मुद्रांक खरेपणाचा दाखला सादर</span></label>
+          <label class="check-item">{{ form.doc_treasury_certificate(class="check-input") }}<span>कोषागार अधिकारी प्रमाणपत्र सादर</span></label>
+          <label class="check-item">{{ form.doc_affidavit(class="check-input") }}<span>प्रतिज्ञापत्र सादर केले</span></label>
+          <label class="check-item">{{ form.doc_statement(class="check-input") }}<span>जबाब सादर केला</span></label>
+          <label class="check-item">{{ form.doc_executed(class="check-input") }}<span>दस्तऐवज निष्पादित आहे</span></label>
+          <label class="check-item">{{ form.doc_unregistered(class="check-input") }}<span>दस्तऐवज अनोंदणीकृत आहे</span></label>
+        </div>
+      </section>
+
+      <section class="form-card" id="sectionD">
+        <header class="section-header">
+          <div class="section-pill">D</div>
+          <div>
+            <p class="section-eyebrow">कार्यालयीन प्रक्रिया</p>
+            <h3>ही माहिती सामान्यतः कार्यालयीन स्तरावर भरली जाईल.</h3>
+          </div>
+        </header>
+        <div class="form-grid columns-3">
+          {{ render_field(form.deface_number, label_text='डिफेस क्रमांक', placeholder='DF/2025/001') }}
+          {{ render_field(form.deface_date, label_text='डिफेस दिनांक', input_type='date') }}
+          {{ render_field(form.deface_amount, label_text='डिफेस रक्कम', input_type='number', placeholder='रक्कम प्रविष्ट करा', extra_classes='', hint='कृपया वैध डिफेस रक्कम प्रविष्ट करा.') }}
+        </div>
+      </section>
+
+      <div class="form-action-bar" id="actionsBar">
+        <div class="action-status" id="formStatus">फॉर्मची स्थिती, त्रुटी किंवा यशस्वी संदेश येथे दर्शवा.</div>
+        <div class="action-buttons">
+          <button type="submit" id="btn_save" class="action-btn primary">
+            <span class="material-icons-outlined">save</span>
+            <span>साठवा</span>
+          </button>
+          {% if is_edit %}
+          <button type="submit" id="btn_update" class="action-btn secondary">
+            <span class="material-icons-outlined">edit</span>
+            <span>अद्ययावत करा</span>
+          </button>
+          {% endif %}
+          <button type="button" id="btn_reset" class="action-btn secondary subtle">
+            <span class="material-icons-outlined">refresh</span>
+            <span>क्लिअर करा</span>
+          </button>
+          <a href="{{ url_for('refunds.list_refunds') }}" class="action-btn ghost" id="btn_back">
+            <span class="material-icons-outlined">arrow_back</span>
+            <span>मागे जा</span>
+          </a>
+        </div>
+      </div>
+    </form>
+  </div>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script>
+    window.refundsAddConfig = {
+      deductionRateApi: "{{ url_for('refunds.get_deduction_rate', id=0) }}",
+      messages: {
+        required: "कृपया हे फील्ड भरा.",
+        numeric: "कृपया योग्य संख्यात्मक मूल्य भरा.",
+        date: "दिनांक योग्य स्वरूपात भरा (dd/mm/yyyy).",
+        successSave: "Refund नोंद यशस्वीरीत्या साठविण्यात आली.",
+        successUpdate: "Refund नोंद यशस्वीरीत्या अद्ययावत करण्यात आली.",
+        genericError: "काही तांत्रिक अडचण आली, कृपया पुन्हा प्रयत्न करा."
+      },
+      isEditMode: {{ 'true' if is_edit else 'false' }}
+    };
+  </script>
+  <script src="{{ url_for('static', filename='js/refunds_add.js') }}" defer></script>
+{% endblock %}

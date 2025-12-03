@@ -1,0 +1,89 @@
+{% extends "layout.html" %}
+{% import 'masters/_form_macros.html' as ui %}
+
+{% block extra_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/masters_forms.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="masters-page">
+  
+
+  <div class="master-form-layout {% if stamp_types %}with-records{% endif %}">
+    <section class="form-card">
+      <header class="section-header">
+        <div>
+          <p class="section-eyebrow">Stamp Data</p>
+        </div>
+      </header>
+      <div class="alert info-callout">
+        <span class="material-icons-outlined" aria-hidden="true">info</span>
+        <div>
+          <strong>माहिती:</strong> येथे Stamp, Paper, e-Challan प्रकार नोंदवा.
+        </div>
+      </div>
+      <form method="post" action="{{ form_action }}" novalidate>
+        {{ form.hidden_tag() }}
+        {% if is_edit %}
+        <div class="form-banner">
+          <span class="material-icons-outlined">fact_check</span>
+          <span>{{ editing_name }} संपादन चालू</span>
+        </div>
+        {% endif %}
+        <div class="form-grid columns-1">
+          {{ ui.form_field(form.stamp_type, label_text='मुद्रांकाचा प्रकार', placeholder='उदा. नॉन-ज्युडिशियल', required=True) }}
+        </div>
+        <div class="form-action-bar">
+          <div class="action-buttons">
+            {{ ui.save_button('अपडेट करा' if is_edit else 'जतन करा') }}
+            <a href="{{ url_for('masters.index') }}" class="action-btn ghost">
+              <span class="material-icons-outlined">dashboard</span>
+              <span>Masters</span>
+            </a>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="records-card">
+      <div class="records-header">
+        <div>
+          <p class="records-eyebrow">मुद्रांक सूची</p>
+          <h4>{{ stamp_types|length }} प्रकार</h4>
+        </div>
+        <span class="badge-chip">Ready</span>
+      </div>
+      <div class="records-table-wrapper">
+        <table class="records-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>प्रकार</th>
+              <th>कृती</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in stamp_types %}
+            <tr class="{% if active_id and item.id == active_id %}active-row{% endif %}">
+              <td>{{ item.id }}</td>
+              <td>{{ item.stamp_type }}</td>
+              <td>
+                <div class="record-actions">
+                  <a href="{{ url_for('masters.edit_stamp_type', id=item.id) }}" class="edit-link">संपादित करा</a>
+                  <a href="{{ url_for('masters.delete_stamp_type', id=item.id) }}" class="delete-link"
+                    onclick="return confirm('ही नोंद हटवायची का?');">हटवा</a>
+                </div>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="3" class="empty-state">नोंदी उपलब्ध नाहीत.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

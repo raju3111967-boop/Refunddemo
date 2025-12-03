@@ -1,0 +1,192 @@
+{% extends "layout.html" %}
+
+{% block extra_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/refunds_list.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="refunds-list-page">
+  <nav class="page-breadcrumbs" aria-label="breadcrumb">
+    <ol>
+      <li><a href="{{ url_for('main.index') }}">डॅशबोर्ड</a></li>
+      <li><a href="{{ url_for('refunds.list_refunds') }}">Refund</a></li>
+      <li aria-current="page">परतावा अभिलेख सुची</li>
+    </ol>
+  </nav>
+
+  <header class="page-header">
+    <div class="header-icon">
+      <span class="material-icons-outlined">receipt_long</span>
+    </div>
+    <div>
+      <p class="header-subtitle">सर्व नोंद झालेल्या Refund केसचे रेकॉर्ड येथे पहा</p>
+    </div>
+    <div class="header-actions">
+      <a href="{{ url_for('refunds.add_refund') }}" class="action-btn primary">
+        <span class="material-icons-outlined">add</span>
+        <span>नवीन Refund</span>
+      </a>
+    </div>
+  </header>
+
+  <section class="summary-cards">
+    <article class="summary-card">
+      <p class="summary-label">एकूण प्रकरणे</p>
+      <h3>{{ summary.total_cases }}</h3>
+    </article>
+    <article class="summary-card">
+      <p class="summary-label">प्रलंबित</p>
+      <h3>{{ summary.pending }}</h3>
+    </article>
+    <article class="summary-card">
+      <p class="summary-label">परीक्षणात</p>
+      <h3>{{ summary.in_review }}</h3>
+    </article>
+    <article class="summary-card">
+      <p class="summary-label">पूर्ण</p>
+      <h3>{{ summary.completed }}</h3>
+    </article>
+    <article class="summary-card span-2">
+      <p class="summary-label">एकूण परतावा</p>
+      <h3>{{ summary.total_refund }}</h3>
+    </article>
+  </section>
+
+  <section class="table-card">
+    <div class="table-header">
+      <div class="table-header__row">
+        <div class="search-box">
+          <span class="material-icons-outlined">search</span>
+          <input type="search" id="refundSearch" placeholder="Refund शोधा ..." autocomplete="off">
+        </div>
+        <div class="status-pills">
+          {% for slug, meta in status_meta.items() %}
+          <span class="status-pill {{ meta.class }}" data-filter="{{ slug }}">{{ meta.label }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      <form class="filter-form" method="get" novalidate>
+        <div class="filter-field">
+          <label for="filter_month">महिना</label>
+          <select id="filter_month" name="month">
+            <option value="">सर्व</option>
+            {% for month in month_choices %}
+            <option value="{{ month.value }}" {% if filter_values.month==month.value %}selected{% endif %}>{{ month.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="filter_year">वर्ष</label>
+          <select id="filter_year" name="year">
+            <option value="">सर्व</option>
+            {% for yr in year_choices %}
+            <option value="{{ yr }}" {% if filter_values.year==yr %}selected{% endif %}>{{ yr }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="filter_applicant">अर्जदाराचे नाव</label>
+          <input type="text" id="filter_applicant" name="applicant" placeholder="उदा. देशमुख"
+            value="{{ filter_values.applicant or '' }}">
+        </div>
+        <div class="filter-field">
+          <label for="filter_case">प्रकरण क्रमांक</label>
+          <input type="text" id="filter_case" name="case_number" placeholder="उदा. RFC-0001"
+            value="{{ filter_values.case_number or '' }}">
+        </div>
+        <div class="filter-actions single-row">
+          <button type="submit" class="action-btn primary">
+            <span class="material-icons-outlined">filter_alt</span>
+            <span>फिल्टर करा</span>
+          </button>
+          <a href="{{ url_for('refunds.list_refunds') }}" class="action-btn secondary light">
+            <span class="material-icons-outlined">refresh</span>
+            <span>रीसेट</span>
+          </a>
+          <a href="{{ export_url }}" class="action-btn ghost export-btn">
+            <span class="material-icons-outlined">download</span>
+            <span>CSV निर्यात</span>
+          </a>
+        </div>
+      </form>
+    </div>
+    <div class="table-wrapper">
+      <table class="refund-table" aria-label="Refund सूची">
+        <thead>
+          <tr>
+            <th>केस क्रमांक</th>
+            <th>पक्षकार</th>
+            <th>अर्ज समक्ष दाखल दिनांक</th>
+            <th>मुद्रांक रक्कम</th>
+            <th>नोंदणी फी*</th>
+            <th>कपात रक्कम</th>
+            <th>मुद्रांक परतावा</th>
+            <th>नोंदणी फी परतावा</th>
+            <th>एकूण परतावा रक्कम</th>
+            <th>स्थिती</th>
+            <th>कारवाई</th>
+          </tr>
+        </thead>
+        <tbody id="refundTableBody">
+          {% for case in cases %}
+          <tr data-status="{{ case.status_slug }}">
+            <td>{{ case.case_number }}</td>
+            <td>{{ case.party_name }}</td>
+            <td>{{ case.submission_date }}</td>
+            <td>{{ case.stamp_amount }}</td>
+            <td>{{ case.registration_fee }}</td>
+            <td>{{ case.deduction_amount }}</td>
+            <td>{{ case.stamp_refund_amount }}</td>
+            <td>{{ case.registration_fee_refund }}</td>
+            <td>{{ case.total_refund_amount }}</td>
+            <td><span class="status-chip {{ case.status_class }}">{{ case.status_label }}</span></td>
+            <td class="table-actions">
+              <a href="{{ case.view_url }}" class="icon-btn" title="View">
+                <span class="material-icons-outlined">visibility</span>
+              </a>
+              <a href="{{ case.edit_url }}" class="icon-btn" title="Edit">
+                <span class="material-icons-outlined">edit</span>
+              </a>
+              <a href="{{ case.delete_url }}" class="icon-btn danger" title="Delete"
+                onclick="return confirm('प्रकरण हटवायचे?');">
+                <span class="material-icons-outlined">delete</span>
+              </a>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="11" class="empty-state">सध्या कोणतीही Refund नोंदी उपलब्ध नाहीत</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr class="totals-row">
+            <td>एकूण</td>
+            <td></td>
+            <td></td>
+            <td>{{ totals.stamp_amount }}</td>
+            <td>{{ totals.registration_fee }}</td>
+            <td>{{ totals.deduction_amount }}</td>
+            <td>{{ totals.stamp_refund_amount }}</td>
+            <td>{{ totals.registration_fee_refund }}</td>
+            <td>{{ totals.total_refund_amount }}</td>
+            <td></td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  window.refundsListConfig = {
+    messages: {
+      noResults: "जुळणारी नोंद आढळली नाही"
+    }
+  };
+</script>
+<script src="{{ url_for('static', filename='js/refunds_list.js') }}" defer></script>
+{% endblock %}

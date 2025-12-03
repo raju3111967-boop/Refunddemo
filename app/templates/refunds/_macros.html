@@ -1,0 +1,33 @@
+{% macro render_field(field, label='', required=False, input_type=None, rows=None, extra_classes='', placeholder='', readonly=False, data_required=False) %}
+  <div class="form-field {{ extra_classes }}" data-field="{{ field.name }}" {% if data_required %}data-required="true"{% endif %}>
+    <label class="field-label">
+      {{ label or field.label.text }}
+      {% if required %}<span class="required">*</span>{% endif %}
+    </label>
+    {% set attrs = {'class': 'field-control'} %}
+    {% if input_type %}
+      {% set _ = attrs.update({'type': input_type}) %}
+    {% endif %}
+    {% if placeholder %}
+      {% set _ = attrs.update({'placeholder': placeholder}) %}
+    {% endif %}
+    {% if readonly %}
+      {% set _ = attrs.update({'readonly': 'readonly'}) %}
+    {% endif %}
+    {% if rows %}
+      {{ field(rows=rows, **attrs) }}
+    {% else %}
+      {{ field(**attrs) }}
+    {% endif %}
+    {% for error in field.errors %}
+      <p class="field-error">{{ error }}</p>
+    {% endfor %}
+  </div>
+{% endmacro %}
+
+{% macro render_check(field) %}
+  <label class="check-item">
+    {{ field(class="check-input") }}
+    <span>{{ field.label.text }}</span>
+  </label>
+{% endmacro %}
